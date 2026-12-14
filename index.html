@@ -215,6 +215,19 @@
       color: #fff;
     }
 
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
     .welcome-msg {
       font-size: 0.95rem;
       color: var(--accent-blue);
@@ -419,8 +432,12 @@
           <strong id="statCompleted">0 / 6</strong>
         </div>
         <div class="stat-box">
+          <span><span class="timer-status-dot" id="homeTimerDot"></span>Temps Accueil</span>
+          <strong id="statHomeTime" style="color: #38bdf8;">00:00:00</strong>
+        </div>
+        <div class="stat-box">
           <span>Temps cumulé</span>
-          <strong id="statTotalTime">00:00:00</strong>
+          <strong id="statTotalTime" style="color: #10b981;">00:00:00</strong>
         </div>
       </div>
     </section>
@@ -597,16 +614,18 @@
       return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
     }
 
-    // Chargement des données sauvegardées au démarrage
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedLast = localStorage.getItem('dexforma_cvc_lastName') || '';
-      const savedFirst = localStorage.getItem('dexforma_cvc_firstName') || '';
+    // =========================================================================
+    // 2. COMPTEUR ACCUEIL EN DIRECT + TEMPS CUMULÉ TOTAL
+    // =========================================================================
+    let homeSeconds = parseInt(localStorage.getItem('dexforma_cvc_home_time') || '0', 10);
+    let isWindowActive = !document.hidden;
 
-      document.getElementById('learnerLastName').value = savedLast;
-      document.getElementById('learnerFirstName').value = savedFirst;
-      updateWelcomeBanner(savedLast, savedFirst);
+    function updateTimerIndicator() {
+      const dotEl = document.getElementById('homeTimerDot');
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
 
-      // Lecture de l'avancement des 6 modules depuis localStorage
+    function refreshDashboardStats() {
       let totalSecondsAllModules = 0;
       let completedCount = 0;
 
@@ -616,21 +635,55 @@
         totalSecondsAllModules += modSeconds;
 
         const statusEl = document.getElementById(`status-m${i}`);
-        if (modScore) {
-          completedCount++;
-          statusEl.classList.add('done');
-          statusEl.textContent = `✅ Évalué (${modScore}) • ${formatTime(modSeconds)}`;
-        } else if (modSeconds > 0) {
-          statusEl.textContent = `⏳ En cours • ${formatTime(modSeconds)}`;
+        if (statusEl) {
+          if (modScore) {
+            completedCount++;
+            statusEl.classList.add('done');
+            statusEl.textContent = `✅ Évalué (${modScore}) • ${formatTime(modSeconds)}`;
+          } else if (modSeconds > 0) {
+            statusEl.classList.remove('done');
+            statusEl.textContent = `⏳ En cours • ${formatTime(modSeconds)}`;
+          } else {
+            statusEl.classList.remove('done');
+            statusEl.textContent = `Non commencé`;
+          }
         }
       }
 
+      const cumulativeTotalSeconds = homeSeconds + totalSecondsAllModules;
+
       document.getElementById('statCompleted').textContent = `${completedCount} / 6`;
-      document.getElementById('statTotalTime').textContent = formatTime(totalSecondsAllModules);
+      document.getElementById('statHomeTime').textContent = formatTime(homeSeconds);
+      document.getElementById('statTotalTime').textContent = formatTime(cumulativeTotalSeconds);
+      updateTimerIndicator();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerIndicator();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedLast = localStorage.getItem('dexforma_cvc_lastName') || '';
+      const savedFirst = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+      document.getElementById('learnerLastName').value = savedLast;
+      document.getElementById('learnerFirstName').value = savedFirst;
+      updateWelcomeBanner(savedLast, savedFirst);
+
+      refreshDashboardStats();
+
+      setInterval(() => {
+        if (isWindowActive) {
+          homeSeconds++;
+          localStorage.setItem('dexforma_cvc_home_time', homeSeconds);
+          refreshDashboardStats();
+        }
+      }, 1000);
     });
 
     // =========================================================================
-    // 2. EXPORT PDF DU BILAN GLOBAL DE LA FORMATION
+    // 3. EXPORT PDF DU BILAN GLOBAL DE LA FORMATION
     // =========================================================================
     function generateGlobalPDF() {
       const lastName = document.getElementById('learnerLastName').value.trim();
@@ -691,7 +744,7 @@
       ];
 
       let yPos = 105;
-      let totalSecs = 0;
+      let totalSecs = homeSeconds;
 
       for (let i = 1; i <= 6; i++) {
         const secs = parseInt(localStorage.getItem(`dexforma_cvc_m${i}_time`) || '0', 10);
@@ -708,9 +761,10 @@
       }
 
       doc.setFillColor(235, 245, 255);
-      doc.rect(15, yPos, 180, 14, 'F');
+      doc.rect(15, yPos, 180, 20, 'F');
       doc.setFont("helvetica", "bold");
-      doc.text(`TEMPS TOTAL CUMULÉ SUR LE PARCOURS : ${formatTime(totalSecs)}`, 20, yPos + 9);
+      doc.text(`TEMPS ACCUEIL : ${formatTime(homeSeconds)}`, 20, yPos + 8);
+      doc.text(`TEMPS TOTAL CUMULÉ SUR LE PARCOURS : ${formatTime(totalSecs)}`, 20, yPos + 15);
 
       doc.save(`Bilan_Global_CVC_DEXFORMA_${lastName.toUpperCase()}_${firstName}.pdf`);
     }
