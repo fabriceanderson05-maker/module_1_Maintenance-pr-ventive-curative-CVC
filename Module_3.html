@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 3 – Maintenance préventive et curative des installations CVC</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #040b16 0%, #0a192f 50%, #112240 100%);
+      --card-bg: rgba(17, 34, 64, 0.85);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --accent-blue: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: rgba(4, 11, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
+    .course-title h1 {
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .course-title span {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+
+    .tracking-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      background: #0a192f;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(17, 34, 64, 0.6);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #040b16;
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      color: #ffffff;
+      font-size: 1.18rem;
+      margin: 22px 0 10px 0;
+    }
+
+    .card p {
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .card ul, .card ol {
+      margin-left: 22px;
+      margin-bottom: 15px;
+    }
+
+    .card li {
+      margin-bottom: 7px;
+    }
+
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-blue);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-weight: 500;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #020617;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background: rgba(7, 19, 38, 0.7);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .collab-flow {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      background: #071326;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 15px;
+      margin: 14px 0;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    textarea, input[type="text"].open-answer {
+      background: #071326;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"].open-answer:focus {
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    input[type="text"].open-answer {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: #040b16;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 15px;
+      margin-right: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7dd3fc;
+    }
+
+    .correction-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .correction-box h3 {
+      color: var(--success);
+      margin-top: 0;
+    }
+
+    .qcm-item, .open-q-item {
+      background: rgba(7, 19, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.03rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .qcm-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: rgba(17, 34, 64, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qcm-options label:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .qcm-options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent-blue);
+    }
+
+    .qcm-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .qcm-score-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .input-group input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="brand-row">
+        <a href="index.html" class="btn-home">⬅ Accueil</a>
+        <div class="course-title">
+          <h1>Module 3 – Maintenance préventive et curative des installations CVC</h1>
+          <span>Performance énergétique, confort, pannes & pilotage</span>
+        </div>
+      </div>
+
+      <div class="tracking-bar">
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" required />
+        </div>
+
+        <div class="timer-badge" title="Temps actif passé sur le module">
+          <span class="timer-status-dot" id="timerDot"></span>
+          <span>Temps : <strong id="timerDisplay">00:00:00</strong></span>
+        </div>
+
+        <button class="btn-pdf" onclick="generatePDF()">📄 Télécharger mon travail (PDF)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
+      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + Questions)</button>
+    </nav>
+
+    <!-- FENÊTRE 1 : VIDÉO + COURS COMPLET -->
+    <div id="tab-cours" class="tab-content active">
+      <div class="card">
+        <h2>🎥 Capsule vidéo du module</h2>
+        <div class="video-wrapper">
+          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS -->
+          <iframe 
+            src="https://www.youtube.com/embed/VIDEO_ID_MODULE3" 
+            title="Vidéo de présentation - Module 3 Maintenance préventive et curative CVC"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Objectif pédagogique</h2>
+        <p>
+          Comprendre les principes de maintenance préventive et curative appliqués aux systèmes CVC (Chauffage - Ventilation - Climatisation) pour assurer la performance énergétique, le confort et la durabilité des équipements.
+        </p>
+
+        <h3>1. Introduction à la maintenance CVC</h3>
+        <h4>1.1 Pourquoi entretenir les installations CVC ?</h4>
+        <p>
+          Les systèmes CVC sont les plus gros consommateurs d'énergie dans un bâtiment tertiaire. Leur entretien régulier permet de :
+        </p>
+        <ul>
+          <li>Maintenir la performance énergétique</li>
+          <li>Préserver le confort des usagers</li>
+          <li>Réduire les pannes et les coûts de réparation</li>
+          <li>Allonger la durée de vie des équipements</li>
+          <li>Être conforme à la réglementation (contrôles périodiques obligatoires)</li>
+        </ul>
+        <div class="highlight-box">
+          ⚡ Une installation mal entretenue peut consommer jusqu'à <strong>30 %</strong> d'énergie en plus !
+        </div>
+
+        <h3>2. Maintenance préventive</h3>
+        <h4>2.1 Définition</h4>
+        <p>
+          La maintenance préventive vise à anticiper les dysfonctionnements par des opérations planifiées (contrôle, nettoyage, réglage...).
+        </p>
+
+        <h4>2.2 Fréquences types (à adapter selon le contrat ou les équipements)</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Équipement</th>
+              <th>Action préventive</th>
+              <th>Fréquence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chaudière gaz</strong></td>
+              <td>Contrôle, nettoyage brûleur, analyse combustion</td>
+              <td>1x/an</td>
+            </tr>
+            <tr>
+              <td><strong>CTA</strong></td>
+              <td>Nettoyage filtres, contrôle ventilateurs</td>
+              <td>Trimestriel</td>
+            </tr>
+            <tr>
+              <td><strong>PAC</strong></td>
+              <td>Vérification fluide frigorigène, serpentin</td>
+              <td>1x/an</td>
+            </tr>
+            <tr>
+              <td><strong>VMC</strong></td>
+              <td>Nettoyage bouches, gaines</td>
+              <td>1x/an</td>
+            </tr>
+            <tr>
+              <td><strong>Ventilo-convecteurs</strong></td>
+              <td>Dépoussiérage, vérif. vanne 3 voies</td>
+              <td>2x/an</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>2.3 Exemples de bénéfices concrets</h4>
+        <ul>
+          <li>Diminution des surconsommations anormales</li>
+          <li>Éviter des pannes coûteuses (ex : compresseur HS)</li>
+          <li>Réduction des réclamations liées à l'inconfort</li>
+        </ul>
+        <div class="highlight-box">
+          💨 Un filtre encrassé peut faire monter de <strong>20 %</strong> la consommation d'un moteur de ventilation !
+        </div>
+
+        <h3>3. Maintenance curative</h3>
+        <h4>3.1 Définition</h4>
+        <p>
+          La maintenance curative intervient en cas de panne ou dysfonctionnement avéré. Elle comprend :
+        </p>
+        <ul>
+          <li>Diagnostic rapide</li>
+          <li>Intervention technique</li>
+          <li>Remplacement éventuel de pièces</li>
+          <li>Reparamétrage</li>
+        </ul>
+
+        <h4>3.2 Types de pannes fréquentes</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Système</th>
+              <th>Symptôme</th>
+              <th>Cause possible</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chaudière</strong></td>
+              <td>Pas de chauffe</td>
+              <td>Défaut sonde, purge, gicleur encrassé</td>
+            </tr>
+            <tr>
+              <td><strong>CTA</strong></td>
+              <td>Bruit excessif</td>
+              <td>Courroie cassée, roulement HS</td>
+            </tr>
+            <tr>
+              <td><strong>PAC</strong></td>
+              <td>Ne chauffe pas</td>
+              <td>Pression fluide trop basse</td>
+            </tr>
+            <tr>
+              <td><strong>Clim split</strong></td>
+              <td>Fuite d'eau</td>
+              <td>Condensats mal évacués</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><em>Un bon historique d'intervention permet d'éviter les réparations répétitives !</em></p>
+
+        <h3>4. Maintenance et performance énergétique</h3>
+        <h4>4.1 Impact sur la consommation</h4>
+        <p>Une installation bien entretenue :</p>
+        <ul>
+          <li>Consomme moins</li>
+          <li>Fonctionne aux bons horaires</li>
+          <li>Réagit plus rapidement aux consignes GTB</li>
+        </ul>
+
+        <h4>4.2 Contrôle visuel + suivi de la conso = combo gagnant</h4>
+        <div class="highlight-box">
+          <strong>Exemple :</strong> Conso chauffage +10 % en décembre vs N-1 ➔ Contrôle chaudière = défaut purge ➔ Réglage = retour à la normale.
+        </div>
+        <p>
+          Corréler les interventions avec les courbes de charge ou les DJU permet d'objectiver les résultats.
+        </p>
+
+        <h3>5. Bonnes pratiques de pilotage de la maintenance</h3>
+        <h4>5.1 Outils recommandés</h4>
+        <ul>
+          <li>Carnet de maintenance à jour (obligatoire)</li>
+          <li>Registre des interventions techniques</li>
+          <li>Checklists préventives</li>
+          <li>Indicateurs de suivi (pannes / kWh / coût)</li>
+        </ul>
+
+        <h4>5.2 Collaboration essentielle</h4>
+        <div class="collab-flow">
+          <span>Exploitant</span>
+          <span>➔</span>
+          <span>Gestionnaire</span>
+          <span>➔</span>
+          <span>Mainteneur</span>
+        </div>
+        <ul>
+          <li>Rôle clé de la GTB pour anticiper les alertes</li>
+          <li>Nécessité d'un contrat clair avec clauses de performance</li>
+        </ul>
+        <div class="highlight-box">
+          📎 <strong>Livrable attendu du module :</strong> Modèle de fiche de suivi de maintenance CVC (type Excel ou PDF) à intégrer dans le carnet de bord énergie.
+        </div>
+
+        <h3>✔ Résumé du module</h3>
+        <ol>
+          <li>Une maintenance préventive bien planifiée = économies + fiabilité</li>
+          <li>La maintenance curative doit être rapide et traçable</li>
+          <li>L'analyse énergétique et le dialogue avec la GTB sont indispensables</li>
+          <li>Les usagers, eux aussi, doivent signaler les dysfonctionnements</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 2 : CAS PRATIQUE & CORRECTION -->
+    <div id="tab-pratique" class="tab-content">
+      <div class="card">
+        <h2>🛠️ Mise en situation & Livrable attendu</h2>
+        <div class="highlight-box">
+          <strong>Livrable attendu du module :</strong> Modèle de fiche de suivi de maintenance CVC (type Excel ou PDF) à intégrer dans le carnet de bord énergie.
+        </div>
+
+        <h3>Consignes de travail :</h3>
+        <ol>
+          <li>En décembre, la consommation de chauffage augmente de +10 % par rapport à N-1, une PAC ne chauffe plus, une CTA présente un bruit excessif et une climatisation split provoque une fuite d'eau.</li>
+          <li>Identifiez pour chaque situation les causes possibles, l'action curative ou préventive à mener et comment vérifier le retour à la normale (suivi conso / DJU / GTB).</li>
+          <li>Précisez les rubriques clés de votre <strong>fiche de suivi de maintenance CVC</strong> à intégrer au carnet de bord énergie (ce texte sera inclus dans votre bilan PDF).</li>
+        </ol>
+
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici votre diagnostic, vos actions correctives, le suivi énergétique et la structure de votre fiche de suivi..."></textarea>
+
+        <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
+
+        <div id="correctionBox" class="correction-box">
+          <h3>✅ Éléments de correction attendus</h3>
+          <ul>
+            <li><strong>Hausse de conso chauffage (+10 % en décembre) :</strong> contrôler la chaudière (ex. : défaut de purge, réglage/combustion), corréler avec les courbes de charge ou les DJU et vérifier le retour à la normale.</li>
+            <li><strong>PAC qui ne chauffe plus :</strong> vérifier la pression du fluide frigorigène, les échangeurs/serpentins et les paramètres.</li>
+            <li><strong>CTA avec bruit excessif :</strong> contrôler ventilateurs, courroie cassée ou roulement HS (et nettoyer les filtres encrassés).</li>
+            <li><strong>Clim split avec fuite d'eau :</strong> vérifier l'évacuation des condensats mal évacués et nettoyer.</li>
+            <li><strong>Fiche de suivi & pilotage :</strong> tracer l'équipement, le symptôme/cause, l'action réalisée, les pièces remplacées, les relevés/GTB/DJU, la date et l'intervenant dans le carnet de maintenance et le carnet de bord énergie, en impliquant Exploitant, Gestionnaire, Mainteneur et usagers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS) + QUESTIONS DU MODULE -->
+    <div id="tab-qcm" class="tab-content">
+      <div class="card">
+        <h2>📝 Partie 1 – QCM d'évaluation (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider le QCM »</strong>.</p>
+
+        <div class="qcm-item" id="q1-block">
+          <div class="qcm-question">1. Quelle est la différence principale entre maintenance préventive et maintenance curative ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q1" value="a"> La maintenance préventive anticipe par des opérations planifiées ; la curative intervient en cas de panne ou dysfonctionnement avéré</label>
+            <label><input type="radio" name="q1" value="b"> La maintenance curative est planifiée chaque année ; la préventive se fait uniquement après une casse</label>
+            <label><input type="radio" name="q1" value="c"> Il n'y a aucune différence entre les deux</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q1"></div>
+        </div>
+
+        <div class="qcm-item" id="q2-block">
+          <div class="qcm-question">2. Quel est l'impact d'une installation mal entretenue ou d'un filtre encrassé ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q2" value="a"> Une installation mal entretenue peut consommer jusqu'à 30 % d'énergie en plus, et un filtre encrassé peut faire monter de 20 % la conso d'un moteur de ventilation</label>
+            <label><input type="radio" name="q2" value="b"> Aucun impact sur la consommation énergétique</label>
+            <label><input type="radio" name="q2" value="c"> Une baisse automatique des factures d'énergie</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q2"></div>
+        </div>
+
+        <div class="qcm-item" id="q3-block">
+          <div class="qcm-question">3. Quelle est la fréquence type indiquée pour une chaudière gaz et pour une CTA ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q3" value="a"> Chaudière gaz : 1x/an • CTA : trimestriel</label>
+            <label><input type="radio" name="q3" value="b"> Chaudière gaz : tous les 10 ans • CTA : jamais</label>
+            <label><input type="radio" name="q3" value="c"> Chaudière gaz : uniquement en été • CTA : tous les 5 ans</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="qcm-item" id="q4-block">
+          <div class="qcm-question">4. Quelle peut être la cause d'une fuite d'eau sur une climatisation split ou d'un défaut de chauffe sur une PAC ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q4" value="a"> Condensats mal évacués pour la clim split ; pression de fluide trop basse pour la PAC</label>
+            <label><input type="radio" name="q4" value="b"> Uniquement un problème d'éclairage du bâtiment</label>
+            <label><input type="radio" name="q4" value="c"> L'absence de carnet de maintenance papier</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q4"></div>
+        </div>
+
+        <div class="qcm-item" id="q5-block">
+          <div class="qcm-question">5. Comment objectiver l'impact d'une intervention sur la consommation énergétique ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q5" value="a"> En croisant contrôle visuel, suivi de consommation, GTB et courbes de charge ou DJU</label>
+            <label><input type="radio" name="q5" value="b"> En ignorant les relevés et les courbes de consommation</label>
+            <label><input type="radio" name="q5" value="c"> En coupant définitivement la GTB</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q5"></div>
+        </div>
+
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider le QCM</button>
+        <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+
+      <!-- PARTIE 2 : QUESTIONS DU MODULE 3 -->
+      <div class="card">
+        <h2>✍️ Partie 2 – Questionnaire écrit du Module 3</h2>
+        <p>Répondez aux questions du module ci-dessous : vos réponses seront reprises dans votre bilan PDF.</p>
+
+        <div class="open-q-item">
+          <div class="qcm-question">1. Quelle est la différence entre maintenance préventive et curative ?</div>
+          <input type="text" class="open-answer" id="oq1" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">2. Donne deux exemples d'opérations de maintenance préventive.</div>
+          <input type="text" class="open-answer" id="oq2" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">3. Quelle est la fréquence classique de contrôle d'une chaudière gaz ?</div>
+          <input type="text" class="open-answer" id="oq3" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">4. Citez un équipement où le nettoyage de filtre est essentiel.</div>
+          <input type="text" class="open-answer" id="oq4" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">5. Donne une cause fréquente de panne sur une PAC.</div>
+          <input type="text" class="open-answer" id="oq5" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">6. Pourquoi faut-il tracer toutes les interventions techniques ?</div>
+          <input type="text" class="open-answer" id="oq6" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">7. Quels documents doivent être à jour pour une maintenance réglementaire ?</div>
+          <input type="text" class="open-answer" id="oq7" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">8. Quel est l'impact d'un mauvais entretien sur la performance énergétique ?</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Qui doit être impliqué dans le pilotage de la maintenance ?</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Quel outil numérique peut aider à anticiper une panne ?</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction</h3>
+          <ol>
+            <li><strong>Préventive vs curative :</strong> la préventive anticipe les dysfonctionnements par des opérations planifiées ; la curative intervient en cas de panne ou dysfonctionnement avéré.</li>
+            <li><strong>Deux opérations préventives :</strong> par exemple nettoyage du brûleur / analyse combustion sur chaudière gaz, nettoyage des filtres sur CTA, vérification du fluide frigorigène sur PAC ou nettoyage des bouches/gaines sur VMC.</li>
+            <li><strong>Fréquence chaudière gaz :</strong> 1x/an.</li>
+            <li><strong>Nettoyage de filtre essentiel :</strong> par exemple la CTA (ou équipements de ventilation/traitement d'air).</li>
+            <li><strong>Cause fréquente de panne sur PAC :</strong> pression de fluide frigorigène trop basse (ou problème sur fluide frigorigène / serpentin).</li>
+            <li><strong>Tracer les interventions :</strong> éviter les réparations répétitives, suivre les pannes/coûts/kWh, assurer la conformité et faciliter le pilotage.</li>
+            <li><strong>Documents à jour :</strong> le carnet de maintenance à jour (obligatoire) et le registre des interventions techniques / suivi réglementaire.</li>
+            <li><strong>Impact d'un mauvais entretien :</strong> hausse de la consommation énergétique (jusqu'à +30 % sur une installation mal entretenue, +20 % sur un moteur de ventilation avec filtre encrassé), perte de confort et pannes.</li>
+            <li><strong>Acteurs impliqués :</strong> Exploitant, Gestionnaire, Mainteneur (et les usagers pour signaler les dysfonctionnements).</li>
+            <li><strong>Outil numérique :</strong> la GTB (pour anticiper les alertes / suivre les paramètres et consignes).</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULE_NUM = 3;
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) userPublicIP = data.ip;
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleOpenCorrection() {
+      const box = document.getElementById('openCorrectionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const correctAnswers = {
+      q1: { value: 'a', text: 'La maintenance préventive anticipe par des opérations planifiées ; la curative intervient en cas de panne ou dysfonctionnement avéré' },
+      q2: { value: 'a', text: "Une installation mal entretenue peut consommer jusqu'à 30 % d'énergie en plus, et un filtre encrassé peut faire monter de 20 % la conso d'un moteur de ventilation" },
+      q3: { value: 'a', text: 'Chaudière gaz : 1x/an • CTA : trimestriel' },
+      q4: { value: 'a', text: 'Condensats mal évacués pour la clim split ; pression de fluide trop basse pour la PAC' },
+      q5: { value: 'a', text: 'En croisant contrôle visuel, suivi de consommation, GTB et courbes de charge ou DJU' }
+    };
+
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions du QCM avant de valider.");
+        return;
+      }
+
+      lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat du QCM : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    function generatePDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 3 – Maintenance préventive et curative des installations CVC", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      doc.setFontSize(11);
+      doc.text("2. Résultat du QCM (5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      yPos += 6;
+      if (yPos > 265) {
+        doc.addPage();
+        yPos = 20;
+      }
+      doc.setFontSize(1
