@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 4 – Maintenance & performance énergétique : indicateurs et GTB</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #040b16 0%, #0a192f 50%, #112240 100%);
+      --card-bg: rgba(17, 34, 64, 0.85);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --accent-blue: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: rgba(4, 11, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
+    .course-title h1 {
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .course-title span {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+
+    .tracking-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      background: #0a192f;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(17, 34, 64, 0.6);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #040b16;
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      color: #ffffff;
+      font-size: 1.18rem;
+      margin: 22px 0 10px 0;
+    }
+
+    .card p {
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .card ul, .card ol {
+      margin-left: 22px;
+      margin-bottom: 15px;
+    }
+
+    .card li {
+      margin-bottom: 7px;
+    }
+
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-blue);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-weight: 500;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #020617;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background: rgba(7, 19, 38, 0.7);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    textarea, input[type="text"].open-answer {
+      background: #071326;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"].open-answer:focus {
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    input[type="text"].open-answer {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: #040b16;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 15px;
+      margin-right: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7dd3fc;
+    }
+
+    .correction-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .correction-box h3 {
+      color: var(--success);
+      margin-top: 0;
+    }
+
+    .qcm-item, .open-q-item {
+      background: rgba(7, 19, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.03rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .qcm-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: rgba(17, 34, 64, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qcm-options label:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .qcm-options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent-blue);
+    }
+
+    .qcm-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .qcm-score-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .input-group input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="brand-row">
+        <a href="index.html" class="btn-home">⬅ Accueil</a>
+        <div class="course-title">
+          <h1>Module 4 – Maintenance & performance énergétique : indicateurs et GTB</h1>
+          <span>Durée : 1h30 | Indicateurs & GTB</span>
+        </div>
+      </div>
+
+      <div class="tracking-bar">
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" required />
+        </div>
+
+        <div class="timer-badge" title="Temps actif passé sur le module">
+          <span class="timer-status-dot" id="timerDot"></span>
+          <span>Temps : <strong id="timerDisplay">00:00:00</strong></span>
+        </div>
+
+        <button class="btn-pdf" onclick="generatePDF()">📄 Télécharger mon travail (PDF)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
+      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + 10 Questions)</button>
+    </nav>
+
+    <!-- FENÊTRE 1 : VIDÉO + COURS COMPLET -->
+    <div id="tab-cours" class="tab-content active">
+      <div class="card">
+        <h2>🎥 Capsule vidéo du module</h2>
+        <div class="video-wrapper">
+          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS -->
+          <iframe 
+            src="https://www.youtube.com/embed/VIDEO_ID_MODULE4" 
+            title="Vidéo de présentation - Module 4 Maintenance et performance énergétique"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Objectif pédagogique</h2>
+        <p>
+          Comprendre les liens entre la maintenance CVC, la performance énergétique du bâtiment, et l'usage de la GTB (Gestion Technique du Bâtiment) pour détecter et anticiper les dérives.
+        </p>
+
+        <h3>4.1 Pourquoi la maintenance influence-t-elle l'énergie ?</h3>
+        <p>Une mauvaise maintenance peut provoquer :</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Problème</th>
+              <th>Conséquence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Filtres encrassés</strong></td>
+              <td>Surchauffe moteurs, baisse de débit ➔ + conso</td>
+            </tr>
+            <tr>
+              <td><strong>Vannes bloquées</strong></td>
+              <td>Mauvais équilibrage ➔ inconfort, surchauffe</td>
+            </tr>
+            <tr>
+              <td><strong>Capteurs défectueux</strong></td>
+              <td>Mauvaise régulation ➔ surconsommation</td>
+            </tr>
+            <tr>
+              <td><strong>Réglages erronés</strong></td>
+              <td>Chauffage/clim inutile la nuit/week-end</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="highlight-box">
+          ⚡ Jusqu'à <strong>30 %</strong> de consommation en plus sans entretien !
+        </div>
+
+        <h3>4.2 Dérives énergétiques observables</h3>
+        <p>Indicateurs de dérive :</p>
+        <ul>
+          <li>Conso en hausse sans changement d'usage</li>
+          <li>T° ambiantes irrégulières</li>
+          <li>Départs en chauffe trop précoces</li>
+          <li>Maintien du chauffage/climatisation la nuit</li>
+          <li>Alarmes non traitées dans la GTB</li>
+        </ul>
+
+        <h3>4.3 Indicateurs à suivre</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Indicateur</th>
+              <th>Pourquoi ?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>kWh/m²/an</strong></td>
+              <td>Suivre la performance globale</td>
+            </tr>
+            <tr>
+              <td><strong>Consommation journalière / horaire</strong></td>
+              <td>Détecter les pics anormaux</td>
+            </tr>
+            <tr>
+              <td><strong>Heures de fonctionnement CVC</strong></td>
+              <td>Trop longues = mauvaise régulation</td>
+            </tr>
+            <tr>
+              <td><strong>Températures ambiantes par zone</strong></td>
+              <td>Inconfort = possible défaut de diffusion</td>
+            </tr>
+            <tr>
+              <td><strong>Nombre de pannes / interventions</strong></td>
+              <td>Trop élevé = dérive ou sous-investissement</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>4.4 Rôle de la GTB dans le suivi énergétique</h3>
+        <p><strong>GTB = cerveau du bâtiment</strong></p>
+        <p>Elle permet de :</p>
+        <ul>
+          <li>Visualiser les températures, consignes, horaires</li>
+          <li>Gérer les alarmes (température, pression, défaut...)</li>
+          <li>Détecter les écarts entre réel et consigne</li>
+          <li>Croiser conso / température / occupation</li>
+        </ul>
+        <p><strong>Fonctionnalités utiles :</strong></p>
+        <ul>
+          <li>Graphiques par zone</li>
+          <li>Courbes de charge / horodatage</li>
+          <li>Export de données (Excel, CSV)</li>
+          <li>Alarmes automatiques (SMS/mail)</li>
+        </ul>
+
+        <h3>4.5 Méthode simple de suivi</h3>
+        <ol>
+          <li>Relever les données (mensuelles ou hebdo)</li>
+          <li>Comparer à N-1, avec DJU pour corriger météo</li>
+          <li>Identifier écarts &gt; 10 %</li>
+          <li>Lancer une inspection technique</li>
+          <li>Réaliser une fiche "anomalie énergétique"</li>
+        </ol>
+        <p><strong>Outil utile :</strong> tableau de bord Excel GTB avec indicateurs clés.</p>
+        <div class="highlight-box">
+          📎 <strong>Livrable du module :</strong> Modèle de tableau de suivi énergétique + fiche "écart / dérive".
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 2 : CAS PRATIQUE & CORRECTION -->
+    <div id="tab-pratique" class="tab-content">
+      <div class="card">
+        <h2>🛠️ Mise en situation & Livrable attendu</h2>
+        <div class="highlight-box">
+          <strong>Livrable du module :</strong> Modèle de tableau de suivi énergétique + fiche "écart / dérive".
+        </div>
+
+        <h3>Consignes de travail :</h3>
+        <ol>
+          <li>Lors du relevé de suivi énergétique (mensuel ou hebdomadaire), vous constatez un écart de <strong>+15 %</strong> par rapport à N-1 après correction météo (DJU), accompagné d'alarmes non traitées dans la GTB et d'un maintien du chauffage la nuit.</li>
+          <li>Appliquez la méthode de suivi : quelles étapes mettez-vous en œuvre après détection de cet écart &gt; 10 % (+15 %) et quels indicateurs / fonctionnalités GTB consultez-vous ?</li>
+          <li>Rédigez votre analyse et le contenu de votre fiche "écart / dérive" ci-dessous (ce texte sera inclus dans votre bilan PDF).</li>
+        </ol>
+
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici votre démarche après détection d'un écart de +15 %, les indicateurs GTB mobilisés et les éléments de la fiche écart / dérive..."></textarea>
+
+        <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
+
+        <div id="correctionBox" class="correction-box">
+          <h3>✅ Éléments de correction attendus</h3>
+          <ul>
+            <li><strong>Application de la méthode de suivi :</strong> après comparaison à N-1 avec DJU et constat d'un écart supérieur à 10 % (+15 %), il faut lancer une inspection technique et réaliser une fiche "anomalie énergétique" / "écart / dérive".</li>
+            <li><strong>Vérifications GTB & indicateurs :</strong> contrôler les alarmes non traitées dans la GTB, les consignes et horaires (chauffage/clim inutile la nuit/week-end, départs en chauffe trop précoces), les heures de fonctionnement CVC, les températures ambiantes par zone, la consommation journalière/horaire et les courbes de charge.</li>
+            <li><strong>Causes techniques à inspecter :</strong> filtres encrassés, vannes bloquées, capteurs défectueux ou réglages erronés, puis mettre à jour le tableau de suivi énergétique (kWh/m²/an, pannes/interventions) pour vérifier le retour à la normale.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS) + 10 QUESTIONS ÉCRITES -->
+    <div id="tab-qcm" class="tab-content">
+      <div class="card">
+        <h2>📝 Partie 1 – QCM d'évaluation (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider le QCM »</strong>.</p>
+
+        <div class="qcm-item" id="q1-block">
+          <div class="qcm-question">1. Que signifie GTB ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q1" value="a"> Gestion Technique du Bâtiment</label>
+            <label><input type="radio" name="q1" value="b"> Garantie Thermique des Biens</label>
+            <label><input type="radio" name="q1" value="c"> Générateur Thermique Basse-pression</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q1"></div>
+        </div>
+
+        <div class="qcm-item" id="q2-block">
+          <div class="qcm-question">2. Quelle conséquence peut avoir une absence d'entretien sur la consommation énergétique ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q2" value="a"> Jusqu'à 30 % de consommation en plus</label>
+            <label><input type="radio" name="q2" value="b"> Une baisse systématique de la consommation</label>
+            <label><input type="radio" name="q2" value="c"> Aucun effet sur la consommation</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q2"></div>
+        </div>
+
+        <div class="qcm-item" id="q3-block">
+          <div class="qcm-question">3. Quel est l'intérêt de comparer à N-1 avec les DJU ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q3" value="a"> Corriger l'effet météo pour objectiver les écarts de consommation</label>
+            <label><input type="radio" name="q3" value="b"> Supprimer l'obligation de relever les consommations</label>
+            <label><input type="radio" name="q3" value="c"> Remplacer tous les capteurs du bâtiment</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="qcm-item" id="q4-block">
+          <div class="qcm-question">4. À partir de quel seuil d'écart dans la méthode de suivi lance-t-on une inspection technique ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q4" value="a"> Écarts &gt; 10 %</label>
+            <label><input type="radio" name="q4" value="b"> Écarts &lt; 0,5 %</label>
+            <label><input type="radio" name="q4" value="c"> Uniquement tous les 10 ans</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q4"></div>
+        </div>
+
+        <div class="qcm-item" id="q5-block">
+          <div class="qcm-question">5. Que signifie un nombre d'heures de fonctionnement CVC trop long ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q5" value="a"> Une mauvaise régulation ou un réglage inadapté (ex. : maintien la nuit/week-end ou départs trop précoces)</label>
+            <label><input type="radio" name="q5" value="b"> Que l'installation est à l'arrêt complet</label>
+            <label><input type="radio" name="q5" value="c"> Que la surface en m² a diminué</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q5"></div>
+        </div>
+
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider le QCM</button>
+        <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+
+      <!-- PARTIE 2 : LES 10 QUESTIONS ÉCRITES DU MODULE 4 -->
+      <div class="card">
+        <h2>✍️ Partie 2 – Questionnaire écrit du Module 4 (10 Questions)</h2>
+        <p>Répondez aux 10 questions du module ci-dessous : vos réponses seront reprises dans votre bilan PDF.</p>
+
+        <div class="open-q-item">
+          <div class="qcm-question">1. Pourquoi un mauvais entretien fait-il grimper les consommations ?</div>
+          <input type="text" class="open-answer" id="oq1" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">2. Donne deux symptômes d'une dérive énergétique.</div>
+          <input type="text" class="open-answer" id="oq2" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">3. Que signifie GTB ?</div>
+          <input type="text" class="open-answer" id="oq3" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">4. Cite trois indicateurs à suivre régulièrement.</div>
+          <input type="text" class="open-answer" id="oq4" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">5. Pourquoi suivre les heures de fonctionnement des équipements ?</div>
+          <input type="text" class="open-answer" id="oq5" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">6. Quel est l'intérêt de croiser consommation et DJU ?</div>
+          <input type="text" class="open-answer" id="oq6" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">7. Donne deux fonctions utiles de la GTB.</div>
+          <input type="text" class="open-answer" id="oq7" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">8. Que doit-on faire après avoir détecté un écart de +15 % ?</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Quel document peut résumer les anomalies observées ?</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Que permet un tableau de bord énergétique bien rempli ?</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des 10 questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction (10 Questions)</h3>
+          <ol>
+            <li><strong>Mauvais entretien et consommations :</strong> filtres encrassés (surchauffe moteurs, baisse de débit), vannes bloquées (mauvais équilibrage, inconfort/surchauffe), capteurs défectueux (mauvaise régulation) ou réglages erronés (chauffage/clim inutile nuit/week-end) ; jusqu'à +30 % de consommation sans entretien.</li>
+            <li><strong>Deux symptômes de dérive énergétique :</strong> par exemple conso en hausse sans changement d'usage, températures ambiantes irrégulières, départs en chauffe trop précoces, maintien du chauffage/clim la nuit ou alarmes non traitées dans la GTB.</li>
+            <li><strong>Signification de GTB :</strong> Gestion Technique du Bâtiment ("cerveau du bâtiment").</li>
+            <li><strong>Trois indicateurs :</strong> par exemple kWh/m²/an, consommation journalière/horaire, heures de fonctionnement CVC, températures ambiantes par zone ou nombre de pannes/interventions.</li>
+            <li><strong>Heures de fonctionnement :</strong> des heures trop longues signalent une mauvaise régulation ou des plages horaires inadaptées.</li>
+            <li><strong>Croiser conso et DJU :</strong> corriger l'effet météo en comparant à N-1 pour objectiver les écarts réels.</li>
+            <li><strong>Deux fonctions utiles de la GTB :</strong> par exemple graphiques par zone, courbes de charge / horodatage, export de données (Excel, CSV) ou alarmes automatiques (SMS/mail).</li>
+            <li><strong>Après un écart de +15 % (&gt; 10 %) :</strong> lancer une inspection technique et réaliser une fiche "anomalie énergétique" / "écart / dérive".</li>
+            <li><strong>Document résumant les anomalies :</strong> la fiche "anomalie énergétique" / fiche "écart / dérive" (et le tableau de bord de suivi).</li>
+            <li><strong>Tableau de bord énergétique bien rempli :</strong> visualiser les indicateurs clés, repérer les dérives/écarts (&gt; 10 %), déclencher les inspections et piloter la performance énergétique.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULE_NUM = 4;
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) userPublicIP = data.ip;
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleOpenCorrection() {
+      const box = document.getElementById('openCorrectionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const correctAnswers = {
+      q1: { value: 'a', text: 'Gestion Technique du Bâtiment' },
+      q2: { value: 'a', text: "Jusqu'à 30 % de consommation en plus" },
+      q3: { value: 'a', text: "Corriger l'effet météo pour objectiver les écarts de consommation" },
+      q4: { value: 'a', text: 'Écarts > 10 %' },
+      q5: { value: 'a', text: "Une mauvaise régulation ou un réglage inadapté (ex. : maintien la nuit/week-end ou départs trop précoces)" }
+    };
+
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions du QCM avant de valider.");
+        return;
+      }
+
+      lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat du QCM : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    function generatePDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 4 – Maintenance & performance énergétique : indicateurs et GTB", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      doc.setFontSize(11);
+      doc.text("2. Résultat du QCM (5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      yPos += 6;
+      if (yPos > 265) {
+        doc.addPage();
+        yPos = 20;
+      }
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Réponses aux 10 questions écrites", 15, yPos);
+      yPos += 8;
+
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      for (let i = 1; i <= 10; i++) {
+        const val = document.getElementById(`oq${i}`).value.trim() || "(Non renseignée)";
+        const lines = doc.splitTextToSize(`Q${i} : ${val}`, 175);
+        lines.forEach(line => {
+          if (yPos > 278) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(line, 18, yPos);
+          yPos += 5.5;
+        });
+      }
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      doc.save(`Bilan_Module4_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+  </script>
+</body>
+</html>
