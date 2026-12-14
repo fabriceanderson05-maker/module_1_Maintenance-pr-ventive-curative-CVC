@@ -31,7 +31,7 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.65;
       padding-bottom: 50px;
     }
 
@@ -233,8 +233,8 @@
 
     .card h3 {
       color: #ffffff;
-      font-size: 1.15rem;
-      margin: 18px 0 10px 0;
+      font-size: 1.18rem;
+      margin: 22px 0 10px 0;
     }
 
     .card p {
@@ -248,7 +248,7 @@
     }
 
     .card li {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .highlight-box {
@@ -292,6 +292,7 @@
       padding: 12px 15px;
       text-align: left;
       border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
     }
 
     th {
@@ -300,22 +301,35 @@
       font-weight: 600;
     }
 
-    textarea {
-      width: 100%;
-      min-height: 160px;
+    select, textarea, input[type="text"].open-answer {
       background: #071326;
       border: 1px solid var(--card-border);
       border-radius: 8px;
       color: #fff;
-      padding: 15px;
       font-size: 0.95rem;
-      margin-top: 10px;
-      resize: vertical;
       outline: none;
     }
 
-    textarea:focus {
+    select {
+      padding: 8px 10px;
+    }
+
+    select:focus, textarea:focus, input[type="text"].open-answer:focus {
       border-color: var(--accent-blue);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    input[type="text"].open-answer {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
     }
 
     .btn-action {
@@ -328,6 +342,7 @@
       font-size: 0.95rem;
       cursor: pointer;
       margin-top: 15px;
+      margin-right: 10px;
       transition: background 0.2s;
     }
 
@@ -349,7 +364,7 @@
       margin-top: 0;
     }
 
-    .qcm-item {
+    .qcm-item, .open-q-item {
       background: rgba(7, 19, 38, 0.65);
       border: 1px solid var(--card-border);
       border-radius: 8px;
@@ -359,8 +374,8 @@
 
     .qcm-question {
       font-weight: 600;
-      font-size: 1.05rem;
-      margin-bottom: 12px;
+      font-size: 1.03rem;
+      margin-bottom: 10px;
       color: #fff;
     }
 
@@ -443,10 +458,10 @@
     <nav class="tabs-nav">
       <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
       <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
-      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. QCM d'Évaluation (5 Q/R)</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + 10 Questions)</button>
     </nav>
 
-    <!-- FENÊTRE 1 : VIDÉO + COURS COMPLET -->
+    <!-- FENÊTRE 1 : VIDÉO + COURS DÉVELOPPÉ -->
     <div id="tab-cours" class="tab-content active">
       <div class="card">
         <h2>🎥 Capsule vidéo du module</h2>
@@ -465,18 +480,21 @@
         <h2>🎯 Objectif pédagogique</h2>
         <p>
           Savoir planifier et mettre en œuvre une <strong>maintenance préventive</strong> efficace des systèmes CVC 
-          à l'aide d'outils adaptés, d'un calendrier précis et de contrôles réguliers.
+          à l'aide d'outils adaptés, d'un calendrier précis et de contrôles réguliers[cite: 5].
         </p>
 
         <h3>2.1 Définition de la maintenance préventive</h3>
         <p>
-          <strong>Maintenance préventive =</strong> interventions programmées à l'avance pour éviter l'apparition de pannes, optimiser le rendement et garantir le confort.
+          La <strong>maintenance préventive</strong> correspond à des interventions programmées à l'avance pour éviter l'apparition de pannes, optimiser le rendement des installations et garantir le confort des occupants[cite: 5]. Sur le terrain, elle permet d'intervenir avant qu'un composant ne s'use au point de provoquer un arrêt de service, une dérive énergétique ou une dégradation de la qualité de l'air.
         </p>
         <div class="highlight-box">
-          💡 Une maintenance bien planifiée réduit jusqu'à <strong>40 %</strong> les coûts curatifs.
+          💡 Une maintenance bien planifiée réduit jusqu'à <strong>40 %</strong> les coûts curatifs[cite: 5].
         </div>
 
         <h3>2.2 Composants concernés par la maintenance préventive</h3>
+        <p>
+          Chaque équipement CVC présente des points sensibles spécifiques. Agir de manière ciblée permet de préserver la performance thermique, hydraulique et aéraulique tout au long de l'année[cite: 5].
+        </p>
         <table>
           <thead>
             <tr>
@@ -515,7 +533,9 @@
         </table>
 
         <h3>2.3 Planification annuelle des interventions</h3>
-        <p>Exemple d'un planning préventif type :</p>
+        <p>
+          Planifier à l'année consiste à répartir les opérations selon la saisonnalité d'usage des équipements afin qu'ils soient prêts avant les périodes de forte sollicitation[cite: 5, 6]. Un <strong>tableau Excel</strong> ou une <strong>GMAO</strong> permet de structurer, suivre et mettre à jour ce planning[cite: 6].
+        </p>
         <table>
           <thead>
             <tr>
@@ -552,95 +572,197 @@
             </tr>
           </tbody>
         </table>
-        <p>Un tableau Excel ou une GMAO permet de structurer et suivre ce planning.</p>
 
-        <h3>2.4 Fréquences recommandées (à adapter au site)</h3>
+        <h3>2.4 Fréquences recommandées et comment choisir selon l'usage du site</h3>
+        <p>
+          Les fréquences ci-dessous constituent des repères minimaux à adapter à chaque site selon son niveau d'occupation, l'environnement extérieur (poussières, pollens, pollution) et l'amplitude horaire de fonctionnement[cite: 6].
+        </p>
         <table>
           <thead>
             <tr>
               <th>Équipement</th>
               <th>Fréquence minimale recommandée</th>
+              <th>Comment adapter selon l'usage du site</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Chaudière</strong></td>
               <td>1 fois / an (obligatoire par décret)</td>
+              <td>Respecter l'obligation annuelle au minimum ; renforcer le suivi (purges, pression, paramètres) en cas d'usage intensif ou de réseaux anciens.</td>
             </tr>
             <tr>
               <td><strong>CTA</strong></td>
               <td>2 à 4 fois / an selon usage</td>
+              <td>Choisir 2 fois/an pour un usage standard et jusqu'à 4 fois/an si le site est très fréquenté, fortement exposé aux poussières/pollens ou en fonctionnement continu.</td>
             </tr>
             <tr>
               <td><strong>VMC</strong></td>
               <td>1 fois / an</td>
+              <td>Maintenir au moins 1 visite annuelle ; augmenter le contrôle des bouches et moteurs si l'humidité ou l'encrassement est fréquent.</td>
             </tr>
             <tr>
               <td><strong>PAC</strong></td>
               <td>1 à 2 fois / an</td>
+              <td>Prévoir 1 visite annuelle pour un usage modéré ou 2 visites/an (avant l'hiver et avant l'été) si la PAC assure à la fois le chauffage et le rafraîchissement de façon intensive.</td>
             </tr>
             <tr>
               <td><strong>Ventilo-convecteurs</strong></td>
               <td>2 fois / an</td>
+              <td>Planifier 2 passages (souvent avant la saison froide et avant la saison chaude) ; ajuster si l'encrassement des batteries/filtres est rapide.</td>
             </tr>
           </tbody>
         </table>
 
         <h3>2.5 Outils de suivi et de traçabilité</h3>
+        <p>
+          Un suivi rigoureux facilite l'audit réglementaire, les contrôles qualité et le pilotage des prestataires[cite: 6]. Voici ce que chaque outil permet de vérifier :
+        </p>
         <ul>
-          <li>Checklist de contrôle par équipement</li>
-          <li>Registre d'interventions signé</li>
-          <li>Suivi GTB ou GMAO</li>
-          <li>Historique des relevés / photos avant-après</li>
+          <li><strong>Checklist de contrôle par équipement :</strong> permet de vérifier point par point les organes clés (état des filtres, combustion/fluide, échangeurs, moteurs, vannes, purges, sécurité) afin d'éviter tout oubli lors de la visite[cite: 5, 6].</li>
+          <li><strong>Registre d'interventions signé :</strong> atteste du passage effectif, de la date, de l'équipement concerné, des opérations réalisées, des anomalies relevées et des pièces changées, avec validation/signature[cite: 6].</li>
+          <li><strong>Suivi GTB ou GMAO :</strong> centralise les alertes/alarmes, les paramètres de fonctionnement, l'historique des demandes et la planification des échéances[cite: 6].</li>
+          <li><strong>Historique des relevés / photos avant-après :</strong> conserve une preuve visuelle et chiffrée de l'état de l'installation (encrassement, niveaux, températures/pressions) avant et après intervention pour mesurer l'efficacité réelle[cite: 6].</li>
         </ul>
-        <p>Un bon suivi facilite l'audit réglementaire, les contrôles qualité et la relation avec les prestataires.</p>
 
-        <h3>✔ Bonnes pratiques</h3>
+        <h3>✔ Bonnes pratiques et livrable attendu</h3>
         <ul>
-          <li>Interventions à saisons clés (avant l'hiver ou l'été)</li>
-          <li>Mutualiser les passages de techniciens (économies)</li>
-          <li>Suivi des temps d'intervention et des pièces remplacées</li>
-          <li>Implication du personnel sur site (accès, sécurité, retour d'infos)</li>
+          <li><strong>Interventions à saisons clés :</strong> anticiper avant l'hiver ou l'été pour éviter les pannes au moment où l'installation est la plus sollicitée[cite: 6, 7].</li>
+          <li><strong>Mutualiser les passages de techniciens :</strong> regrouper plusieurs contrôles ou équipements sur une même visite pour réduire les coûts de déplacement et d'exploitation[cite: 7].</li>
+          <li><strong>Suivi des temps d'intervention et des pièces remplacées :</strong> garder une trace précise des heures passées et des consommables/pièces changés[cite: 7].</li>
+          <li><strong>Implication du personnel sur site :</strong> organiser l'accès aux locaux, respecter les consignes de sécurité et recueillir les retours d'usage du terrain[cite: 7].</li>
         </ul>
+        <div class="highlight-box">
+          📎 <strong>Livrable du module :</strong> Modèle Excel de planning annuel de maintenance CVC + fiche de suivi type[cite: 7].
+        </div>
       </div>
     </div>
 
-    <!-- FENÊTRE 2 : CAS PRATIQUE & LIVRABLE -->
+    <!-- FENÊTRE 2 : CAS PRATIQUE + EXERCICE DE PLANIFICATION + CORRECTION -->
     <div id="tab-pratique" class="tab-content">
       <div class="card">
-        <h2>🛠️ Mise en situation & Livrable du module</h2>
+        <h2>🛠️ Mise en situation, exercice de planification & Livrable</h2>
         <div class="highlight-box">
-          <strong>Livrable du module :</strong> Modèle Excel de planning annuel de maintenance CVC + fiche de suivi type.
+          <strong>Livrable du module :</strong> Modèle Excel de planning annuel de maintenance CVC + fiche de suivi type[cite: 7].
         </div>
 
-        <h3>Consignes de travail :</h3>
+        <h3>Partie A – Exercice interactif : positionner les équipements sur l'année</h3>
+        <p>
+          Choisissez un mois clé pour chaque intervention ci-dessous (en lien avec les saisons clés et l'exemple de planning type), puis cliquez sur <strong>« Vérifier ma planification »</strong>[cite: 6, 7].
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Équipement</th>
+              <th>Action préventive</th>
+              <th>Mois choisi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chaudière</td>
+              <td>Contrôle général + purge[cite: 6]</td>
+              <td>
+                <select id="plan-chaudiere">
+                  <option value="">-- Choisir --</option>
+                  <option value="Janvier">Janvier</option>
+                  <option value="Avril">Avril</option>
+                  <option value="Juin">Juin</option>
+                  <option value="Septembre">Septembre</option>
+                  <option value="Novembre">Novembre</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td>CTA / VMC</td>
+              <td>Nettoyage filtres + gaines[cite: 6]</td>
+              <td>
+                <select id="plan-cta-avril">
+                  <option value="">-- Choisir --</option>
+                  <option value="Janvier">Janvier</option>
+                  <option value="Avril">Avril</option>
+                  <option value="Juin">Juin</option>
+                  <option value="Septembre">Septembre</option>
+                  <option value="Novembre">Novembre</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td>PAC</td>
+              <td>Vérif. pression fluide + nettoyage[cite: 6]</td>
+              <td>
+                <select id="plan-pac">
+                  <option value="">-- Choisir --</option>
+                  <option value="Janvier">Janvier</option>
+                  <option value="Avril">Avril</option>
+                  <option value="Juin">Juin</option>
+                  <option value="Septembre">Septembre</option>
+                  <option value="Novembre">Novembre</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td>Ventilo-convecteurs</td>
+              <td>Dépoussiérage + test régulation[cite: 6]</td>
+              <td>
+                <select id="plan-vc">
+                  <option value="">-- Choisir --</option>
+                  <option value="Janvier">Janvier</option>
+                  <option value="Avril">Avril</option>
+                  <option value="Juin">Juin</option>
+                  <option value="Septembre">Septembre</option>
+                  <option value="Novembre">Novembre</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td>CTA</td>
+              <td>Test reprise hiver + ventilation[cite: 6]</td>
+              <td>
+                <select id="plan-cta-nov">
+                  <option value="">-- Choisir --</option>
+                  <option value="Janvier">Janvier</option>
+                  <option value="Avril">Avril</option>
+                  <option value="Juin">Juin</option>
+                  <option value="Septembre">Septembre</option>
+                  <option value="Novembre">Novembre</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <button class="btn-action" onclick="checkPlanningExercise()">📅 Vérifier ma planification</button>
+        <div id="planningFeedback" class="qcm-feedback"></div>
+
+        <h3>Partie B – Justification des saisons clés, fréquence et fiche de suivi</h3>
         <ol>
-          <li>Structurez les grandes échéances d'un planning annuel préventif sur un site équipé d'une chaudière, d'une PAC, d'une CTA, d'une VMC et de ventilo-convecteurs (en tenant compte des fréquences recommandées et des saisons clés).</li>
-          <li>Précisez les éléments à retrouver dans la fiche de suivi / registre d'interventions après chaque passage de technicien.</li>
-          <li>Rédigez votre synthèse ci-dessous (ce texte sera inclus dans votre bilan PDF).</li>
+          <li>Justifiez le choix des saisons clés (avant l'hiver / avant l'été) et expliquez comment vous adaptez la fréquence d'une CTA (2 à 4 fois/an) ou d'une PAC (1 à 2 fois/an) selon l'usage du site[cite: 6, 7].</li>
+          <li>Listez les informations que vous intégrez dans votre <strong>fiche de suivi type / registre d'interventions</strong> après passage du technicien (temps, pièces, relevés/photos, signature, retour du personnel sur site)[cite: 6, 7].</li>
         </ol>
 
-        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
-        <textarea id="caseStudyResponse" placeholder="Saisissez ici votre organisation du planning annuel, les fréquences retenues et les éléments de la fiche de suivi..."></textarea>
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique (inclus dans votre PDF) :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Rédigez ici votre justification des saisons clés, l'adaptation des fréquences selon l'usage et les éléments de votre fiche de suivi..."></textarea>
 
         <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
 
         <div id="correctionBox" class="correction-box">
           <h3>✅ Éléments de correction attendus</h3>
           <ul>
-            <li><strong>Planning annuel & fréquences :</strong> Chaudière (1x/an obligatoire par décret, contrôle général + purge), CTA (2 à 4x/an selon usage, filtres/moteurs/échangeur + test reprise hiver), VMC (1x/an, dépoussiérage bouches/moteurs), PAC (1 à 2x/an, vérif. fluide/échangeurs/dégivrage), Ventilo-convecteurs (2x/an, nettoyage batteries/vannes).</li>
-            <li><strong>Bonnes pratiques :</strong> anticiper avant les saisons extrêmes (hiver / été), mutualiser les passages de techniciens et structurer le tout dans un tableau Excel ou une GMAO.</li>
-            <li><strong>Fiche de suivi / registre :</strong> interventions réalisées, temps d'intervention, pièces remplacées, relevés/photos avant-après, signature et implication du personnel sur site (accès, sécurité, retour d'infos).</li>
+            <li><strong>Repères du planning type :</strong> Chaudière (Janvier : contrôle général + purge), CTA/VMC (Avril : nettoyage filtres + gaines), PAC (Juin : vérif. pression fluide + nettoyage), Ventilo-convecteurs (Septembre : dépoussiérage + test régulation), CTA (Novembre : test reprise hiver + ventilation)[cite: 6].</li>
+            <li><strong>Fréquences et saisons clés :</strong> intervenir avant les saisons extrêmes (hiver/été) pour éviter les pannes lors des pics d'utilisation ; adapter la fréquence selon l'usage (ex. : CTA 2 à 4 fois/an selon l'encrassement/l'usage, PAC 1 à 2 fois/an, chaudière 1 fois/an obligatoire) et mutualiser les passages[cite: 6, 7].</li>
+            <li><strong>Fiche de suivi / registre :</strong> checklist complétée, registre signé, temps d'intervention, pièces remplacées, relevés et photos avant/après, suivi GTB/GMAO et implication du personnel sur site (accès, sécurité, retour d'infos)[cite: 6, 7].</li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- FENÊTRE 3 : QCM (5 QUESTIONS / RÉPONSES) -->
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS) + 10 QUESTIONS ÉCRITES DU MODULE -->
     <div id="tab-qcm" class="tab-content">
       <div class="card">
-        <h2>📝 QCM d'évaluation des acquis (5 Questions)</h2>
-        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider mes réponses »</strong>.</p>
+        <h2>📝 Partie 1 – QCM d'évaluation rapide (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider le QCM »</strong>.</p>
 
         <div class="qcm-item" id="q1-block">
           <div class="qcm-question">1. Quel est l'impact d'une maintenance préventive bien planifiée sur les coûts curatifs ?</div>
@@ -692,9 +814,82 @@
           <div class="qcm-feedback" id="fb-q5"></div>
         </div>
 
-        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider mes réponses</button>
-
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider le QCM</button>
         <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+
+      <!-- PARTIE 2 : LES 10 QUESTIONS ÉCRITES DU MODULE 2 -->
+      <div class="card">
+        <h2>✍️ Partie 2 – Questionnaire écrit du Module 2 (10 Questions)</h2>
+        <p>Répondez aux 10 questions du module ci-dessous : vos réponses seront également reprises dans votre bilan PDF[cite: 7].</p>
+
+        <div class="open-q-item">
+          <div class="qcm-question">1. Donne une définition simple de la maintenance préventive[cite: 7].</div>
+          <input type="text" class="open-answer" id="oq1" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">2. Cite trois équipements CVC concernés par cette maintenance[cite: 7].</div>
+          <input type="text" class="open-answer" id="oq2" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">3. Quelle action est obligatoire chaque année sur une chaudière ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq3" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">4. À quoi sert un planning de maintenance ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq4" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">5. Quel outil numérique peut structurer la planification ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq5" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">6. Donne un exemple d'intervention préventive sur une CTA[cite: 7].</div>
+          <input type="text" class="open-answer" id="oq6" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">7. Pourquoi effectuer une maintenance avant les saisons extrêmes ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq7" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">8. Que doit-on faire après chaque passage du technicien ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Quelle est la fréquence recommandée pour entretenir une PAC ?[cite: 7]</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Donne deux éléments à retrouver dans un registre de maintenance[cite: 7].</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des 10 questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction (10 Questions)</h3>
+          <ol>
+            <li><strong>Définition :</strong> interventions programmées à l'avance pour éviter les pannes, optimiser le rendement et garantir le confort[cite: 5].</li>
+            <li><strong>Trois équipements :</strong> par exemple chaudière gaz, PAC air/eau, CTA, VMC ou ventilo-convecteurs[cite: 5].</li>
+            <li><strong>Action annuelle chaudière :</strong> entretien / contrôle annuel obligatoire par décret[cite: 6].</li>
+            <li><strong>Utilité du planning :</strong> anticiper et organiser les interventions préventives dans le temps pour éviter les pannes et les dérives[cite: 5, 6].</li>
+            <li><strong>Outil numérique :</strong> un tableau Excel ou une GMAO[cite: 6].</li>
+            <li><strong>Intervention CTA :</strong> contrôle des filtres, moteurs, échangeur ou nettoyage filtres/gaines / test reprise hiver[cite: 5, 6].</li>
+            <li><strong>Avant les saisons extrêmes :</strong> éviter les pannes lors des pics d'utilisation (hiver/été), maintenir le confort et mutualiser les passages[cite: 5, 6, 7].</li>
+            <li><strong>Après le passage du technicien :</strong> mettre à jour et faire signer le registre d'interventions, noter les temps et pièces remplacées, archiver relevés/photos et suivre dans GTB/GMAO[cite: 6, 7].</li>
+            <li><strong>Fréquence PAC :</strong> 1 à 2 fois / an (à adapter selon l'usage du site)[cite: 6].</li>
+            <li><strong>Deux éléments du registre :</strong> par exemple le détail/signature de l'intervention et les pièces remplacées / relevés ou photos avant-après[cite: 6, 7].</li>
+          </ol>
+        </div>
       </div>
     </div>
   </div>
@@ -758,165 +953,25 @@
       }
     }, 1000);
 
+    function checkPlanningExercise() {
+      const expected = {
+        'plan-chaudiere': 'Janvier',
+        'plan-cta-avril': 'Avril',
+        'plan-pac': 'Juin',
+        'plan-vc': 'Septembre',
+        'plan-cta-nov': 'Novembre'
+      };
+
+      let good = 0;
+      for (const [id, rightMonth] of Object.entries(expected)) {
+        if (document.getElementById(id).value === rightMonth) good++;
+      }
+
+      const fb = document.getElementById('planningFeedback');
+      fb.style.display = 'block';
+      fb.style.color = good === 5 ? '#10b981' : '#38bdf8';
+      fb.textContent = `Planification vérifiée : ${good} / 5 mois correspondant au planning préventif type (Janvier, Avril, Juin, Septembre, Novembre).`;
+    }
+
     function toggleCorrection() {
-      const box = document.getElementById('correctionBox');
-      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
-    }
-
-    const correctAnswers = {
-      q1: { value: 'a', text: 'Elle réduit jusqu\'à 40 % les coûts curatifs' },
-      q2: { value: 'a', text: '1 fois / an (obligatoire par décret)' },
-      q3: { value: 'a', text: 'CTA : 2 à 4 fois / an selon usage • PAC : 1 à 2 fois / an' },
-      q4: { value: 'a', text: 'Un tableau Excel ou une GMAO' },
-      q5: { value: 'a', text: 'Pour préparer les équipements avant les pics d\'utilisation, éviter les pannes et mutualiser les passages' }
-    };
-
-    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
-    let qcmDetailsForPdf = [];
-
-    function evaluateQCM() {
-      let score = 0;
-      let allAnswered = true;
-      qcmDetailsForPdf = [];
-
-      for (let i = 1; i <= 5; i++) {
-        const qKey = 'q' + i;
-        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
-        const fbEl = document.getElementById(`fb-${qKey}`);
-
-        if (!selected) {
-          allAnswered = false;
-          fbEl.style.display = 'block';
-          fbEl.style.color = '#f59e0b';
-          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
-          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
-        } else {
-          const selectedLabel = selected.parentElement.textContent.trim();
-          fbEl.style.display = 'block';
-          if (selected.value === correctAnswers[qKey].value) {
-            score++;
-            fbEl.style.color = '#10b981';
-            fbEl.textContent = '✅ Bonne réponse !';
-            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
-          } else {
-            fbEl.style.color = '#ef4444';
-            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
-            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
-          }
-        }
-      }
-
-      if (!allAnswered) {
-        alert("Veuillez répondre aux 5 questions avant de valider.");
-        return;
-      }
-
-      lastQcmScore = `${score} / 5`;
-      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
-
-      const banner = document.getElementById('qcmScoreBanner');
-      banner.style.display = 'block';
-      banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${score} / 5</span>`;
-    }
-
-    function generatePDF() {
-      saveLearnerIdentity();
-      const lastName = document.getElementById('learnerLastName').value.trim();
-      const firstName = document.getElementById('learnerFirstName').value.trim();
-
-      if (!lastName || !firstName) {
-        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
-        document.getElementById('learnerLastName').focus();
-        return;
-      }
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('fr-FR');
-      const timeStr = now.toLocaleTimeString('fr-FR');
-      const durationStr = formatTime(elapsedSeconds);
-      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
-
-      doc.setFillColor(10, 25, 47);
-      doc.rect(0, 0, 210, 35, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.setFont("helvetica", "bold");
-      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
-
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(56, 189, 248);
-      doc.text("Module 2 – Maintenance préventive : outils, planning, fréquences", 15, 25);
-
-      doc.setTextColor(20, 20, 20);
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
-
-      doc.setDrawColor(200, 200, 200);
-      doc.setFillColor(245, 248, 252);
-      doc.rect(15, 52, 180, 36, 'FD');
-
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
-      doc.text(`Prénom : ${firstName}`, 110, 60);
-      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
-      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
-      doc.setFont("helvetica", "bold");
-      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
-
-      doc.setFontSize(11);
-      doc.text("2. Résultat de l'évaluation (QCM - 5 questions)", 15, 102);
-
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
-
-      doc.setFont("helvetica", "normal");
-      let yPos = 118;
-      if (qcmDetailsForPdf.length > 0) {
-        qcmDetailsForPdf.forEach(line => {
-          const splitLine = doc.splitTextToSize(line, 170);
-          doc.text(splitLine, 20, yPos);
-          yPos += (splitLine.length * 5) + 2;
-        });
-      } else {
-        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
-        yPos += 8;
-      }
-
-      yPos += 6;
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
-
-      yPos += 8;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
-
-      splitCaseText.forEach(line => {
-        if (yPos > 275) {
-          doc.addPage();
-          yPos = 20;
-        }
-        doc.text(line, 18, yPos);
-        yPos += 6;
-      });
-
-      const pageCount = doc.internal.getNumberOfPages();
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor(120, 120, 120);
-        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
-      }
-
-      doc.save(`Bilan_Module2_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
-    }
-  </script>
-</body>
-</html>
+      const box
