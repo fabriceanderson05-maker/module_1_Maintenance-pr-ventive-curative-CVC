@@ -1048,4 +1048,36 @@
         doc.addPage();
         yPos = 20;
       }
-      doc.setFontSize(1
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Réponses aux questions écrites", 15, yPos);
+      yPos += 8;
+
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      for (let i = 1; i <= 10; i++) {
+        const val = document.getElementById(`oq${i}`).value.trim() || "(Non renseignée)";
+        const lines = doc.splitTextToSize(`Q${i} : ${val}`, 175);
+        lines.forEach(line => {
+          if (yPos > 278) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(line, 18, yPos);
+          yPos += 5.5;
+        });
+      }
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      doc.save(`Bilan_Module3_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+  </script>
+</body>
+</html>
