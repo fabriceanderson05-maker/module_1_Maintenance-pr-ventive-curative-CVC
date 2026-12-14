@@ -32,7 +32,7 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.65;
       padding-bottom: 50px;
     }
 
@@ -58,8 +58,32 @@
       gap: 15px;
     }
 
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
     .course-title h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: #ffffff;
       font-weight: 700;
     }
@@ -213,8 +237,8 @@
 
     .card h3 {
       color: #ffffff;
-      font-size: 1.15rem;
-      margin: 18px 0 10px 0;
+      font-size: 1.18rem;
+      margin: 22px 0 10px 0;
     }
 
     .card p {
@@ -228,7 +252,7 @@
     }
 
     .card li {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .highlight-box {
@@ -243,7 +267,7 @@
     /* Lecteur Vidéo YouTube Responsive */
     .video-wrapper {
       position: relative;
-      padding-bottom: 56.25%; /* Format 16:9 */
+      padding-bottom: 56.25%;
       height: 0;
       overflow: hidden;
       border-radius: 10px;
@@ -315,6 +339,7 @@
       padding: 12px 15px;
       text-align: left;
       border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
     }
 
     th {
@@ -323,23 +348,32 @@
       font-weight: 600;
     }
 
-    /* Cas pratique */
-    textarea {
-      width: 100%;
-      min-height: 160px;
+    /* Cas pratique & questions ouvertes */
+    textarea, input[type="text"].open-answer {
       background: #071326;
       border: 1px solid var(--card-border);
       border-radius: 8px;
       color: #fff;
-      padding: 15px;
       font-size: 0.95rem;
-      margin-top: 10px;
-      resize: vertical;
       outline: none;
     }
 
-    textarea:focus {
+    textarea:focus, input[type="text"].open-answer:focus {
       border-color: var(--accent-blue);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 15px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    input[type="text"].open-answer {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
     }
 
     .btn-action {
@@ -352,6 +386,7 @@
       font-size: 0.95rem;
       cursor: pointer;
       margin-top: 15px;
+      margin-right: 10px;
       transition: background 0.2s;
     }
 
@@ -373,8 +408,8 @@
       margin-top: 0;
     }
 
-    /* QCM */
-    .qcm-item {
+    /* QCM & Questionnaire écrit */
+    .qcm-item, .open-q-item {
       background: rgba(7, 19, 38, 0.65);
       border: 1px solid var(--card-border);
       border-radius: 8px;
@@ -384,8 +419,8 @@
 
     .qcm-question {
       font-weight: 600;
-      font-size: 1.05rem;
-      margin-bottom: 12px;
+      font-size: 1.03rem;
+      margin-bottom: 10px;
       color: #fff;
     }
 
@@ -445,15 +480,18 @@
   <!-- EN-TÊTE : IDENTITÉ, COMPTEUR DE TEMPS ET EXPORT PDF -->
   <header>
     <div class="header-container">
-      <div class="course-title">
-        <h1>Module 1 – Introduction aux systèmes CVC</h1>
-        <span>Durée estimée : 1h00 | Principes de fonctionnement</span>
+      <div class="brand-row">
+        <a href="index.html" class="btn-home">⬅ Accueil</a>
+        <div class="course-title">
+          <h1>Module 1 – Introduction aux systèmes CVC et principes de fonctionnement</h1>
+          <span>Durée estimée : 1h00 | Chauffage, Ventilation, Climatisation & régulation</span>
+        </div>
       </div>
 
       <div class="tracking-bar">
         <div class="input-group">
-          <input type="text" id="learnerLastName" placeholder="Votre NOM *" required />
-          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" required />
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" required />
         </div>
 
         <div class="timer-badge" title="Temps actif passé sur le module">
@@ -471,24 +509,21 @@
     <nav class="tabs-nav">
       <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
       <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
-      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. QCM d'Évaluation (5 Q/R)</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + Questions)</button>
     </nav>
 
     <!-- ===================================================================== -->
     <!-- FENÊTRE 1 : VIDÉO YOUTUBE + TEXTE COMPLET DU COURS                    -->
     <!-- ===================================================================== -->
     <div id="tab-cours" class="tab-content active">
-      
+
       <!-- EMPLACEMENT FIXE POUR LA VIDÉO YOUTUBE -->
       <div class="card">
         <h2>🎥 Capsule vidéo du module</h2>
         <div class="video-wrapper">
-          <!-- =================================================================== -->
-          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS        -->
-          <!-- Exemple : https://www.youtube.com/embed/CODE_DE_LA_VIDEO            -->
-          <!-- =================================================================== -->
+          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS -->
           <iframe 
-            src="https://www.youtube.com/embed/VIDEO_ID_A_REMPLACER" 
+            src="https://www.youtube.com/embed/VIDEO_ID_MODULE1" 
             title="Vidéo de présentation - Module 1 CVC"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
             allowfullscreen>
@@ -604,6 +639,10 @@
             </tr>
           </tbody>
         </table>
+
+        <div class="highlight-box">
+          📎 <strong>Livrable attendu :</strong> Schéma annoté du système CVC du bâtiment ou d'un équipement-type (à compléter à partir du plan réel).
+        </div>
       </div>
     </div>
 
@@ -612,23 +651,20 @@
     <!-- ===================================================================== -->
     <div id="tab-pratique" class="tab-content">
       <div class="card">
-        <h2>🛠️ Mise en situation & Livrables attendus</h2>
-        <p>
-          À partir des supports et livrables fournis par votre formateur ainsi que des notions abordées dans le cours :
-        </p>
+        <h2>🛠️ Mise en situation & Livrable attendu</h2>
         <div class="highlight-box">
-          <strong>Livrable attendu :</strong> Schéma annoté du système CVC du bâtiment ou d'un équipement-type (à compléter à partir du plan réel) accompagné du diagnostic d'exploitation.
+          <strong>Livrable attendu :</strong> Schéma annoté du système CVC du bâtiment ou d'un équipement-type (à compléter à partir du plan réel).
         </div>
 
         <h3>Consignes de travail :</h3>
         <ol>
-          <li>Identifiez sur votre plan les 3 grandes familles fonctionnelles : <strong>Production</strong>, <strong>Distribution</strong> et <strong>Diffusion</strong> ainsi que les organes de régulation.</li>
-          <li>Un technicien signale sur site : <em>« Une sensation de froid dans l'aile Nord du bâtiment, des bruits de glouglous dans les canalisations et une odeur d'humidité dans les sanitaires »</em>.</li>
-          <li>Rédigez ci-dessous votre synthèse d'annotation du schéma et votre diagnostic des causes probables ainsi que les actions correctives à mener (ce texte sera automatiquement intégré à votre bilan PDF).</li>
+          <li>Identifiez sur votre schéma ou plan les 3 grandes familles fonctionnelles : <strong>Production</strong>, <strong>Distribution</strong> et <strong>Diffusion</strong> ainsi que les organes de régulation.</li>
+          <li>Un technicien signale sur site : <em>« Une sensation de froid dans l'aile Nord du bâtiment, des bruits dans les réseaux et une odeur d'humidité ou des zones trop chaudes en hiver »</em>.</li>
+          <li>Rédigez ci-dessous votre synthèse d'annotation du schéma, votre diagnostic des causes probables et les actions correctives à mener (ce texte sera automatiquement intégré à votre bilan PDF).</li>
         </ol>
 
         <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
-        <textarea id="caseStudyResponse" placeholder="Saisissez ici vos observations sur le schéma annoté et votre diagnostic technique des pannes..."></textarea>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici vos observations sur le schéma annoté et votre diagnostic technique..."></textarea>
 
         <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
 
@@ -636,26 +672,27 @@
           <h3>✅ Éléments de correction attendus</h3>
           <p><strong>1. Annotation du schéma CVC :</strong></p>
           <ul>
-            <li><strong>Maillon Production :</strong> Repérage de la chaudière ou de la PAC (source d'énergie primaire).</li>
-            <li><strong>Maillon Distribution :</strong> Repérage des réseaux hydrauliques (tuyauteries aller/retour, circulateurs, vannes 2/3 voies) et aérauliques (gaines VMC / CTA).</li>
-            <li><strong>Maillon Diffusion :</strong> Repérage des émetteurs terminaux (radiateurs, planchers chauffants, ventilo-convecteurs, bouches d'extraction/insufflation).</li>
+            <li><strong>Maillon Production :</strong> Repérage de la chaudière (gaz, fioul, biomasse) ou de la PAC.</li>
+            <li><strong>Maillon Distribution :</strong> Repérage des tuyauteries et des équipements de traitement/mouvement d'air (CTA / VMC).</li>
+            <li><strong>Maillon Diffusion :</strong> Repérage des radiateurs, planchers chauffants ou ventilo-convecteurs, complétés par les organes de régulation (sondes, thermostats, automates / GTB, vannes 2/3 voies, circulateurs).</li>
           </ul>
           <p><strong>2. Diagnostic des anomalies d'exploitation :</strong></p>
           <ul>
-            <li><strong>Zones froides dans l'aile Nord :</strong> Mauvaise répartition hydraulique → nécessite un <em>équilibrage des réseaux</em> et une vérification des vannes/circulateurs.</li>
-            <li><strong>Bruits dans les circuits :</strong> Présence d'<em>air dans les circuits</em> → nécessite une purge des points hauts et des émetteurs, ainsi qu'un contrôle de la pression du réseau et des fixations.</li>
-            <li><strong>Odeurs et humidité :</strong> Défaut de renouvellement d'air → vérifier le fonctionnement de la VMC/CTA, nettoyer les bouches et remplacer les <em>filtres ou gaines encrassés</em>.</li>
+            <li><strong>Zones froides ou chaudes :</strong> Mauvaise répartition → équilibrage nécessaire, contrôle des réglages et de la régulation.</li>
+            <li><strong>Bruits dans les réseaux :</strong> Air dans les circuits (purge à effectuer) ou fixations mal posées.</li>
+            <li><strong>Odeurs ou humidité :</strong> Mauvaise ventilation, gaines ou filtres encrassés → vérifier le renouvellement d'air et l'entretien des équipements.</li>
+            <li><strong>Trop chaud en hiver :</strong> Consigne trop élevée ou régulation absente / mal paramétrée.</li>
           </ul>
         </div>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- FENÊTRE 3 : QCM D'ÉVALUATION (5 QUESTIONS / RÉPONSES)                 -->
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS) + QUESTIONNAIRE ÉCRIT DU MODULE 1      -->
     <!-- ===================================================================== -->
     <div id="tab-qcm" class="tab-content">
       <div class="card">
-        <h2>📝 QCM d'évaluation des acquis (5 Questions)</h2>
+        <h2>📝 Partie 1 – QCM d'évaluation des acquis (5 Questions)</h2>
         <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider mes réponses »</strong> pour obtenir votre note.</p>
 
         <!-- Question 1 -->
@@ -717,10 +754,86 @@
 
         <div id="qcmScoreBanner" class="qcm-score-banner"></div>
       </div>
+
+      <!-- PARTIE 2 : QUESTIONNAIRE ÉCRIT DU MODULE 1 (10 QUESTIONS) -->
+      <div class="card">
+        <h2>✍️ Partie 2 – Questionnaire écrit du Module 1</h2>
+        <p>Répondez aux 10 questions du module ci-dessous : vos réponses seront reprises dans votre bilan PDF.</p>
+
+        <div class="open-q-item">
+          <div class="qcm-question">1. Que signifie CVC ?</div>
+          <input type="text" class="open-answer" id="oq1" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">2. Donne un exemple de système de chauffage.</div>
+          <input type="text" class="open-answer" id="oq2" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">3. Quelle est la différence entre VMC simple flux et double flux ?</div>
+          <input type="text" class="open-answer" id="oq3" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">4. Donne deux fonctions assurées par un système de ventilation.</div>
+          <input type="text" class="open-answer" id="oq4" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">5. C'est quoi une PAC réversible ?</div>
+          <input type="text" class="open-answer" id="oq5" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">6. Donne un exemple de problème lié à la mauvaise ventilation.</div>
+          <input type="text" class="open-answer" id="oq6" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">7. Pourquoi faut-il entretenir les systèmes CVC ?</div>
+          <input type="text" class="open-answer" id="oq7" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">8. Cite deux éléments de régulation.</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Donne un exemple de composant de diffusion de chaleur.</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Que peut provoquer une sonde de température défectueuse ?</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction</h3>
+          <ol>
+            <li><strong>Signification de CVC :</strong> Chauffage – Ventilation – Climatisation.</li>
+            <li><strong>Exemple de système de chauffage :</strong> une chaudière (gaz, fioul, biomasse) ou une pompe à chaleur (PAC air/eau, géothermie).</li>
+            <li><strong>VMC simple flux vs double flux :</strong> la VMC simple flux extrait uniquement l'air vicié, tandis que la VMC double flux assure l'extraction de l'air vicié et l'insufflation d'air neuf avec récupération de chaleur.</li>
+            <li><strong>Deux fonctions de la ventilation :</strong> renouveler l'air intérieur, évacuer l'humidité, les polluants ou le CO<sub>2</sub>.</li>
+            <li><strong>PAC réversible :</strong> une pompe à chaleur capable d'assurer le chauffage en hiver et le rafraîchissement (froid) en été.</li>
+            <li><strong>Problème lié à une mauvaise ventilation :</strong> odeurs, humidité, inconfort ou surconsommation (lié notamment à des filtres ou gaines encrassés).</li>
+            <li><strong>Intérêt d'entretenir les systèmes CVC :</strong> garantir le confort thermique et la qualité de l'air intérieur, optimiser le rendement/limiter la surconsommation, éviter les pannes ou fuites de fluide frigorigène et préserver l'ensemble de la chaîne (production, distribution, diffusion).</li>
+            <li><strong>Deux éléments de régulation :</strong> par exemple une sonde (température, hygrométrie, CO<sub>2</sub>), un thermostat d'ambiance, un automate / une GTB, une vanne 2 ou 3 voies ou un circulateur.</li>
+            <li><strong>Composant de diffusion de chaleur :</strong> un radiateur, un plancher chauffant ou un ventilo-convecteur.</li>
+            <li><strong>Sonde de température défectueuse :</strong> une mauvaise lecture de la température entraînant une régulation inadaptée (surchauffe ou sous-chauffe, inconfort et surconsommation énergétique).</li>
+          </ol>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
+    const MODULE_NUM = 1;
+
     // =========================================================================
     // 1. GESTION DES ONGLETS (3 FENÊTRES)
     // =========================================================================
@@ -733,13 +846,23 @@
     }
 
     // =========================================================================
-    // 2. COMPTEUR DE TEMPS ACTIF & RÉCUPÉRATION IP PUBLIQUE
+    // 2. IDENTITÉ APPRENANT MÉMORISÉE (localStorage)
     // =========================================================================
-    let elapsedSeconds = 0;
-    let isWindowActive = true;
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    // =========================================================================
+    // 3. COMPTEUR DE TEMPS ACTIF & RÉCUPÉRATION IP PUBLIQUE
+    // =========================================================================
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
     let userPublicIP = "Non détectée (Hors ligne)";
 
-    // Récupération de l'IP publique de l'apprenant
     fetch('https://api.ipify.org?format=json')
       .then(response => response.json())
       .then(data => {
@@ -751,18 +874,6 @@
         userPublicIP = "Non disponible (réseau local / hors-ligne)";
       });
 
-    // Mise en pause automatique si l'apprenant change d'onglet ou réduit la fenêtre
-    document.addEventListener('visibilitychange', () => {
-      const dot = document.getElementById('timerDot');
-      if (document.hidden) {
-        isWindowActive = false;
-        dot.classList.add('paused');
-      } else {
-        isWindowActive = true;
-        dot.classList.remove('paused');
-      }
-    });
-
     function formatTime(totalSeconds) {
       const hrs = Math.floor(totalSeconds / 3600);
       const mins = Math.floor((totalSeconds % 3600) / 60);
@@ -772,34 +883,52 @@
         .join(":");
     }
 
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
     setInterval(() => {
       if (isWindowActive) {
         elapsedSeconds++;
-        document.getElementById('timerDisplay').textContent = formatTime(elapsedSeconds);
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
       }
     }, 1000);
 
     // =========================================================================
-    // 3. CAS PRATIQUE : AFFICHER / MASQUER LA CORRECTION
+    // 4. AFFICHER / MASQUER LES CORRIGÉS
     // =========================================================================
     function toggleCorrection() {
       const box = document.getElementById('correctionBox');
       box.style.display = (box.style.display === 'block') ? 'none' : 'block';
     }
 
+    function toggleOpenCorrection() {
+      const box = document.getElementById('openCorrectionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
     // =========================================================================
-    // 4. QCM INTERACTIF (5 QUESTIONS)
+    // 5. QCM INTERACTIF (5 QUESTIONS)
     // =========================================================================
     const correctAnswers = {
       q1: { value: 'b', text: 'Chauffage, Ventilation et Climatisation' },
-      q2: { value: 'b', text: 'La double flux assure l\'extraction d\'air vicié ET l\'insufflation d\'air neuf avec récupération de chaleur' },
+      q2: { value: 'b', text: "La double flux assure l'extraction d'air vicié ET l'insufflation d'air neuf avec récupération de chaleur" },
       q3: { value: 'c', text: 'Production ➔ Distribution ➔ Diffusion' },
       q4: { value: 'a', text: 'À assurer le chauffage en hiver et le rafraîchissement (froid) en été' },
-      q5: { value: 'b', text: 'Adapter le chauffage/rafraîchissement à l\'occupation réelle et réduire les consommations' }
+      q5: { value: 'b', text: "Adapter le chauffage/rafraîchissement à l'occupation réelle et réduire les consommations" }
     };
 
-    let qcmValidated = false;
-    let lastQcmScore = "Non réalisé";
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
     let qcmDetailsForPdf = [];
 
     function evaluateQCM() {
@@ -839,8 +968,8 @@
         return;
       }
 
-      qcmValidated = true;
       lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
 
       const banner = document.getElementById('qcmScoreBanner');
       banner.style.display = 'block';
@@ -848,9 +977,10 @@
     }
 
     // =========================================================================
-    // 5. GÉNÉRATION DU PDF DE SUIVI (NOM, PRÉNOM, IP, TEMPS, TRAVAUX)
+    // 6. GÉNÉRATION DU PDF DE SUIVI (NOM, PRÉNOM, IP, TEMPS, TRAVAUX)
     // =========================================================================
     function generatePDF() {
+      saveLearnerIdentity();
       const lastName = document.getElementById('learnerLastName').value.trim();
       const firstName = document.getElementById('learnerFirstName').value.trim();
 
@@ -934,7 +1064,6 @@
       doc.setFont("helvetica", "normal");
       const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
 
-      // Gestion saut de page si le texte du cas pratique est long
       splitCaseText.forEach(line => {
         if (yPos > 275) {
           doc.addPage();
@@ -942,6 +1071,57 @@
         }
         doc.text(line, 18, yPos);
         yPos += 6;
+      });
+
+      // Bloc Questionnaire écrit du Module 1
+      yPos += 6;
+      if (yPos > 265) {
+        doc.addPage();
+        yPos = 20;
+      }
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Réponses au Questionnaire écrit du Module 1", 15, yPos);
+      yPos += 8;
+
+      const openQuestions = [
+        "1. Que signifie CVC ?",
+        "2. Donne un exemple de système de chauffage.",
+        "3. Quelle est la différence entre VMC simple flux et double flux ?",
+        "4. Donne deux fonctions assurées par un système de ventilation.",
+        "5. C'est quoi une PAC réversible ?",
+        "6. Donne un exemple de problème lié à la mauvaise ventilation.",
+        "7. Pourquoi faut-il entretenir les systèmes CVC ?",
+        "8. Cite deux éléments de régulation.",
+        "9. Donne un exemple de composant de diffusion de chaleur.",
+        "10. Que peut provoquer une sonde de température défectueuse ?"
+      ];
+
+      openQuestions.forEach((qTitle, index) => {
+        const answerVal = document.getElementById(`oq${index + 1}`).value.trim() || "Non renseignée";
+        const blockText = `${qTitle}\nRéponse : ${answerVal}`;
+        const splitQ = doc.splitTextToSize(blockText, 175);
+
+        if (yPos + (splitQ.length * 5.5) > 280) {
+          doc.addPage();
+          yPos = 20;
+        }
+
+        doc.setFontSize(9.5);
+        doc.setFont("helvetica", "bold");
+        const splitTitle = doc.splitTextToSize(qTitle, 175);
+        splitTitle.forEach(line => {
+          doc.text(line, 18, yPos);
+          yPos += 5;
+        });
+
+        doc.setFont("helvetica", "normal");
+        const splitAns = doc.splitTextToSize(`Réponse : ${answerVal}`, 175);
+        splitAns.forEach(line => {
+          doc.text(line, 20, yPos);
+          yPos += 5;
+        });
+        yPos += 3;
       });
 
       // Pied de page
