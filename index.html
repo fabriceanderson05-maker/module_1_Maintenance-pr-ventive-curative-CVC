@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 1 – Introduction aux systèmes CVC et principes de fonctionnement</title>
+  <!-- Librairie jsPDF pour la génération du bilan PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #040b16 0%, #0a192f 50%, #112240 100%);
+      --card-bg: rgba(17, 34, 64, 0.85);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --accent-blue: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+
+    /* En-tête & Barre de suivi */
+    header {
+      background: rgba(4, 11, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .course-title h1 {
+      font-size: 1.25rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .course-title span {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+
+    .tracking-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      background: #0a192f;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Navigation par Onglets (3 Fenêtres) */
+    .container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(17, 34, 64, 0.6);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #040b16;
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes et Contenu */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      color: #ffffff;
+      font-size: 1.15rem;
+      margin: 18px 0 10px 0;
+    }
+
+    .card p {
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .card ul, .card ol {
+      margin-left: 22px;
+      margin-bottom: 15px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-blue);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-weight: 500;
+    }
+
+    /* Lecteur Vidéo YouTube Responsive */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%; /* Format 16:9 */
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #020617;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Schéma de principe CVC */
+    .schema-flow {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 15px;
+      margin: 20px 0;
+      background: #071326;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-blue);
+    }
+
+    .schema-step {
+      flex: 1;
+      min-width: 220px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .schema-step-title {
+      font-weight: 700;
+      color: var(--accent-blue);
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .schema-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    /* Tableau */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background: rgba(7, 19, 38, 0.7);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* Cas pratique */
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      background: #071326;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: #fff;
+      padding: 15px;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: #040b16;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7dd3fc;
+    }
+
+    .correction-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .correction-box h3 {
+      color: var(--success);
+      margin-top: 0;
+    }
+
+    /* QCM */
+    .qcm-item {
+      background: rgba(7, 19, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .qcm-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: rgba(17, 34, 64, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qcm-options label:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .qcm-options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent-blue);
+    }
+
+    .qcm-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .qcm-score-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .schema-arrow {
+        transform: rotate(90deg);
+        width: 100%;
+      }
+      .input-group input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE : IDENTITÉ, COMPTEUR DE TEMPS ET EXPORT PDF -->
+  <header>
+    <div class="header-container">
+      <div class="course-title">
+        <h1>Module 1 – Introduction aux systèmes CVC</h1>
+        <span>Durée estimée : 1h00 | Principes de fonctionnement</span>
+      </div>
+
+      <div class="tracking-bar">
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" required />
+        </div>
+
+        <div class="timer-badge" title="Temps actif passé sur le module">
+          <span class="timer-status-dot" id="timerDot"></span>
+          <span>Temps : <strong id="timerDisplay">00:00:00</strong></span>
+        </div>
+
+        <button class="btn-pdf" onclick="generatePDF()">📄 Télécharger mon travail (PDF)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- NAVIGATION ENTRE LES 3 FENÊTRES -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
+      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. QCM d'Évaluation (5 Q/R)</button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- FENÊTRE 1 : VIDÉO YOUTUBE + TEXTE COMPLET DU COURS                    -->
+    <!-- ===================================================================== -->
+    <div id="tab-cours" class="tab-content active">
+      
+      <!-- EMPLACEMENT FIXE POUR LA VIDÉO YOUTUBE -->
+      <div class="card">
+        <h2>🎥 Capsule vidéo du module</h2>
+        <div class="video-wrapper">
+          <!-- =================================================================== -->
+          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS        -->
+          <!-- Exemple : https://www.youtube.com/embed/CODE_DE_LA_VIDEO            -->
+          <!-- =================================================================== -->
+          <iframe 
+            src="https://www.youtube.com/embed/VIDEO_ID_A_REMPLACER" 
+            title="Vidéo de présentation - Module 1 CVC"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- CONTENU PÉDAGOGIQUE DU COURS -->
+      <div class="card">
+        <h2>🎯 Objectif pédagogique</h2>
+        <p>
+          Comprendre les composants clés des systèmes <strong>CVC (Chauffage, Ventilation, Climatisation)</strong>, 
+          leur rôle dans un bâtiment, et les bases de leur fonctionnement pour mieux les entretenir et les exploiter.
+        </p>
+
+        <h3>1.1 Que signifie CVC ?</h3>
+        <p><strong>CVC = Chauffage - Ventilation - Climatisation</strong></p>
+        <p>Ce sont les trois fonctions assurant le confort thermique et la qualité de l'air intérieur dans un bâtiment.</p>
+
+        <h3>1.2 Le Chauffage</h3>
+        <p><strong>Objectif :</strong> Maintenir une température intérieure suffisante en hiver.</p>
+        <p><strong>Équipements courants :</strong></p>
+        <ul>
+          <li>Chaudières (gaz, fioul, biomasse)</li>
+          <li>Pompes à chaleur (PAC air/eau, géothermie)</li>
+          <li>Radiateurs, planchers chauffants, ventilo-convecteurs</li>
+        </ul>
+        <div class="highlight-box">
+          💡 Les chaudières doivent être dimensionnées, purgées et contrôlées pour optimiser leur rendement.
+        </div>
+
+        <h3>1.3 La Ventilation</h3>
+        <p><strong>Objectif :</strong> Renouveler l'air intérieur, évacuer l'humidité, les polluants et le CO<sub>2</sub>.</p>
+        <p><strong>Types d'installations :</strong></p>
+        <ol>
+          <li><strong>VMC simple flux :</strong> air extrait uniquement.</li>
+          <li><strong>VMC double flux :</strong> air extrait + insufflation d'air neuf, avec récupération de chaleur.</li>
+          <li><strong>Centrales de Traitement d'Air (CTA) :</strong> utilisées dans les grands bâtiments.</li>
+        </ol>
+        <div class="highlight-box">
+          ⚠️ Des filtres encrassés ou une mauvaise circulation d'air = inconfort + surconsommation.
+        </div>
+
+        <h3>1.4 La Climatisation</h3>
+        <p><strong>Objectif :</strong> Rafraîchir l'air intérieur en été (ou en mi-saison), parfois avec déshumidification.</p>
+        <p><strong>Solutions courantes :</strong></p>
+        <ul>
+          <li>Climatiseurs splits (monosplit, multisplit)</li>
+          <li>PAC réversibles (chauffage + froid)</li>
+          <li>Groupes froids centralisés (tertiaire/industrie)</li>
+        </ul>
+        <div class="highlight-box">
+          🔧 Les systèmes de clim demandent un entretien régulier pour éviter les fuites de fluide frigorigène.
+        </div>
+
+        <h3>1.5 Schéma global d'un système CVC</h3>
+        <div class="schema-flow">
+          <div class="schema-step">
+            <div class="schema-step-title">[Production]</div>
+            <div>Chaudière / PAC</div>
+          </div>
+          <div class="schema-arrow">➔</div>
+          <div class="schema-step">
+            <div class="schema-step-title">[Distribution]</div>
+            <div>Tuyauteries<br>CTA / VMC</div>
+          </div>
+          <div class="schema-arrow">➔</div>
+          <div class="schema-step">
+            <div class="schema-step-title">[Diffusion]</div>
+            <div>Radiateurs / Ventilo-convecteurs</div>
+          </div>
+        </div>
+        <p><em>Tout dysfonctionnement à un seul maillon peut impacter l'ensemble du système.</em></p>
+
+        <h3>1.6 Bases de la régulation</h3>
+        <p><strong>Composants clés :</strong></p>
+        <ul>
+          <li>Sondes (température, hygrométrie, CO<sub>2</sub>)</li>
+          <li>Thermostats d'ambiance</li>
+          <li>Automates / GTB (Gestion Technique du Bâtiment)</li>
+          <li>Vannes 2 ou 3 voies, circulateurs</li>
+        </ul>
+        <p><strong>La régulation permet de :</strong></p>
+        <ul>
+          <li>Adapter le chauffage/rafraîchissement à l'occupation réelle</li>
+          <li>Réduire les consommations pendant les heures creuses</li>
+        </ul>
+
+        <h3>1.7 Problèmes fréquents observés en exploitation</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Symptôme</th>
+              <th>Cause probable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Trop chaud en hiver</td>
+              <td>Consigne trop élevée, régulation absente</td>
+            </tr>
+            <tr>
+              <td>Odeurs ou humidité</td>
+              <td>Mauvaise ventilation, gaines encrassées</td>
+            </tr>
+            <tr>
+              <td>Zones froides ou chaudes</td>
+              <td>Mauvaise répartition, équilibrage nécessaire</td>
+            </tr>
+            <tr>
+              <td>Bruits dans les réseaux</td>
+              <td>Air dans les circuits, fixations mal posées</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FENÊTRE 2 : CAS PRATIQUE, LIVRABLES ET CORRECTION                     -->
+    <!-- ===================================================================== -->
+    <div id="tab-pratique" class="tab-content">
+      <div class="card">
+        <h2>🛠️ Mise en situation & Livrables attendus</h2>
+        <p>
+          À partir des supports et livrables fournis par votre formateur ainsi que des notions abordées dans le cours :
+        </p>
+        <div class="highlight-box">
+          <strong>Livrable attendu :</strong> Schéma annoté du système CVC du bâtiment ou d'un équipement-type (à compléter à partir du plan réel) accompagné du diagnostic d'exploitation.
+        </div>
+
+        <h3>Consignes de travail :</h3>
+        <ol>
+          <li>Identifiez sur votre plan les 3 grandes familles fonctionnelles : <strong>Production</strong>, <strong>Distribution</strong> et <strong>Diffusion</strong> ainsi que les organes de régulation.</li>
+          <li>Un technicien signale sur site : <em>« Une sensation de froid dans l'aile Nord du bâtiment, des bruits de glouglous dans les canalisations et une odeur d'humidité dans les sanitaires »</em>.</li>
+          <li>Rédigez ci-dessous votre synthèse d'annotation du schéma et votre diagnostic des causes probables ainsi que les actions correctives à mener (ce texte sera automatiquement intégré à votre bilan PDF).</li>
+        </ol>
+
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici vos observations sur le schéma annoté et votre diagnostic technique des pannes..."></textarea>
+
+        <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
+
+        <div id="correctionBox" class="correction-box">
+          <h3>✅ Éléments de correction attendus</h3>
+          <p><strong>1. Annotation du schéma CVC :</strong></p>
+          <ul>
+            <li><strong>Maillon Production :</strong> Repérage de la chaudière ou de la PAC (source d'énergie primaire).</li>
+            <li><strong>Maillon Distribution :</strong> Repérage des réseaux hydrauliques (tuyauteries aller/retour, circulateurs, vannes 2/3 voies) et aérauliques (gaines VMC / CTA).</li>
+            <li><strong>Maillon Diffusion :</strong> Repérage des émetteurs terminaux (radiateurs, planchers chauffants, ventilo-convecteurs, bouches d'extraction/insufflation).</li>
+          </ul>
+          <p><strong>2. Diagnostic des anomalies d'exploitation :</strong></p>
+          <ul>
+            <li><strong>Zones froides dans l'aile Nord :</strong> Mauvaise répartition hydraulique → nécessite un <em>équilibrage des réseaux</em> et une vérification des vannes/circulateurs.</li>
+            <li><strong>Bruits dans les circuits :</strong> Présence d'<em>air dans les circuits</em> → nécessite une purge des points hauts et des émetteurs, ainsi qu'un contrôle de la pression du réseau et des fixations.</li>
+            <li><strong>Odeurs et humidité :</strong> Défaut de renouvellement d'air → vérifier le fonctionnement de la VMC/CTA, nettoyer les bouches et remplacer les <em>filtres ou gaines encrassés</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FENÊTRE 3 : QCM D'ÉVALUATION (5 QUESTIONS / RÉPONSES)                 -->
+    <!-- ===================================================================== -->
+    <div id="tab-qcm" class="tab-content">
+      <div class="card">
+        <h2>📝 QCM d'évaluation des acquis (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider mes réponses »</strong> pour obtenir votre note.</p>
+
+        <!-- Question 1 -->
+        <div class="qcm-item" id="q1-block">
+          <div class="qcm-question">1. Que signifie l'acronyme CVC dans le domaine du bâtiment ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q1" value="a"> Contrôle, Vérification et Conformité</label>
+            <label><input type="radio" name="q1" value="b"> Chauffage, Ventilation et Climatisation</label>
+            <label><input type="radio" name="q1" value="c"> Chaleur, Vapeur et Condensation</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q1"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="qcm-item" id="q2-block">
+          <div class="qcm-question">2. Quelle est la principale différence entre une VMC simple flux et une VMC double flux ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q2" value="a"> La double flux extrait uniquement l'air vicié alors que la simple flux le filtre</label>
+            <label><input type="radio" name="q2" value="b"> La double flux assure l'extraction d'air vicié ET l'insufflation d'air neuf avec récupération de chaleur</label>
+            <label><input type="radio" name="q2" value="c"> La simple flux fonctionne uniquement en été et la double flux uniquement en hiver</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q2"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="qcm-item" id="q3-block">
+          <div class="qcm-question">3. Quel est l'ordre logique du schéma global d'un système CVC ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q3" value="a"> Distribution ➔ Production ➔ Diffusion</label>
+            <label><input type="radio" name="q3" value="b"> Diffusion ➔ Distribution ➔ Production</label>
+            <label><input type="radio" name="q3" value="c"> Production ➔ Distribution ➔ Diffusion</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q3"></div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="qcm-item" id="q4-block">
+          <div class="qcm-question">4. À quoi sert une Pompe à Chaleur (PAC) réversible ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q4" value="a"> À assurer le chauffage en hiver et le rafraîchissement (froid) en été</label>
+            <label><input type="radio" name="q4" value="b"> Uniquement à évacuer le CO2 des locaux tertiaires</label>
+            <label><input type="radio" name="q4" value="c"> À inverser le sens de rotation des ventilateurs d'une VMC</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q4"></div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="qcm-item" id="q5-block">
+          <div class="qcm-question">5. Quel est le rôle principal de la régulation (sondes, thermostats, GTB, vannes 2/3 voies) ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q5" value="a"> Augmenter la pression du fluide frigorigène dans les tuyauteries</label>
+            <label><input type="radio" name="q5" value="b"> Adapter le chauffage/rafraîchissement à l'occupation réelle et réduire les consommations</label>
+            <label><input type="radio" name="q5" value="c"> Remplacer définitivement l'entretien annuel des filtres</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q5"></div>
+        </div>
+
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider mes réponses</button>
+
+        <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GESTION DES ONGLETS (3 FENÊTRES)
+    // =========================================================================
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    // =========================================================================
+    // 2. COMPTEUR DE TEMPS ACTIF & RÉCUPÉRATION IP PUBLIQUE
+    // =========================================================================
+    let elapsedSeconds = 0;
+    let isWindowActive = true;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    // Récupération de l'IP publique de l'apprenant
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) {
+          userPublicIP = data.ip;
+        }
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    // Mise en pause automatique si l'apprenant change d'onglet ou réduit la fenêtre
+    document.addEventListener('visibilitychange', () => {
+      const dot = document.getElementById('timerDot');
+      if (document.hidden) {
+        isWindowActive = false;
+        dot.classList.add('paused');
+      } else {
+        isWindowActive = true;
+        dot.classList.remove('paused');
+      }
+    });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs]
+        .map(v => v < 10 ? "0" + v : v)
+        .join(":");
+    }
+
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        document.getElementById('timerDisplay').textContent = formatTime(elapsedSeconds);
+      }
+    }, 1000);
+
+    // =========================================================================
+    // 3. CAS PRATIQUE : AFFICHER / MASQUER LA CORRECTION
+    // =========================================================================
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    // =========================================================================
+    // 4. QCM INTERACTIF (5 QUESTIONS)
+    // =========================================================================
+    const correctAnswers = {
+      q1: { value: 'b', text: 'Chauffage, Ventilation et Climatisation' },
+      q2: { value: 'b', text: 'La double flux assure l\'extraction d\'air vicié ET l\'insufflation d\'air neuf avec récupération de chaleur' },
+      q3: { value: 'c', text: 'Production ➔ Distribution ➔ Diffusion' },
+      q4: { value: 'a', text: 'À assurer le chauffage en hiver et le rafraîchissement (froid) en été' },
+      q5: { value: 'b', text: 'Adapter le chauffage/rafraîchissement à l\'occupation réelle et réduire les consommations' }
+    };
+
+    let qcmValidated = false;
+    let lastQcmScore = "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions avant de valider.");
+        return;
+      }
+
+      qcmValidated = true;
+      lastQcmScore = `${score} / 5`;
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    // =========================================================================
+    // 5. GÉNÉRATION DU PDF DE SUIVI (NOM, PRÉNOM, IP, TEMPS, TRAVAUX)
+    // =========================================================================
+    function generatePDF() {
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      // En-tête du document PDF
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 1 – Introduction aux systèmes CVC et principes de fonctionnement", 15, 25);
+
+      // Bloc Traçabilité Apprenant
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      // Bloc Résultat QCM
+      doc.setFontSize(11);
+      doc.text("2. Résultat de l'évaluation (QCM - 5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      // Bloc Cas Pratique
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      // Gestion saut de page si le texte du cas pratique est long
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      // Pied de page
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      const fileName = `Bilan_Module1_CVC_${lastName.toUpperCase()}_${firstName}.pdf`;
+      doc.save(fileName);
+    }
+  </script>
+</body>
+</html>
