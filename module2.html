@@ -617,4 +617,306 @@
         <ol>
           <li>Structurez les grandes échéances d'un planning annuel préventif sur un site équipé d'une chaudière, d'une PAC, d'une CTA, d'une VMC et de ventilo-convecteurs (en tenant compte des fréquences recommandées et des saisons clés).</li>
           <li>Précisez les éléments à retrouver dans la fiche de suivi / registre d'interventions après chaque passage de technicien.</li>
-          <li>Rédigez
+          <li>Rédigez votre synthèse ci-dessous (ce texte sera inclus dans votre bilan PDF).</li>
+        </ol>
+
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici votre organisation du planning annuel, les fréquences retenues et les éléments de la fiche de suivi..."></textarea>
+
+        <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
+
+        <div id="correctionBox" class="correction-box">
+          <h3>✅ Éléments de correction attendus</h3>
+          <ul>
+            <li><strong>Planning annuel & fréquences :</strong> Chaudière (1x/an obligatoire par décret, contrôle général + purge), CTA (2 à 4x/an selon usage, filtres/moteurs/échangeur + test reprise hiver), VMC (1x/an, dépoussiérage bouches/moteurs), PAC (1 à 2x/an, vérif. fluide/échangeurs/dégivrage), Ventilo-convecteurs (2x/an, nettoyage batteries/vannes).</li>
+            <li><strong>Bonnes pratiques :</strong> anticiper avant les saisons extrêmes (hiver / été), mutualiser les passages de techniciens et structurer le tout dans un tableau Excel ou une GMAO.</li>
+            <li><strong>Fiche de suivi / registre :</strong> interventions réalisées, temps d'intervention, pièces remplacées, relevés/photos avant-après, signature et implication du personnel sur site (accès, sécurité, retour d'infos).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS / RÉPONSES) -->
+    <div id="tab-qcm" class="tab-content">
+      <div class="card">
+        <h2>📝 QCM d'évaluation des acquis (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider mes réponses »</strong>.</p>
+
+        <div class="qcm-item" id="q1-block">
+          <div class="qcm-question">1. Quel est l'impact d'une maintenance préventive bien planifiée sur les coûts curatifs ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q1" value="a"> Elle réduit jusqu'à 40 % les coûts curatifs</label>
+            <label><input type="radio" name="q1" value="b"> Elle augmente systématiquement les pannes en hiver</label>
+            <label><input type="radio" name="q1" value="c"> Elle supprime toute obligation de contrôle annuel</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q1"></div>
+        </div>
+
+        <div class="qcm-item" id="q2-block">
+          <div class="qcm-question">2. Quelle est la fréquence minimale recommandée pour l'entretien d'une chaudière ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q2" value="a"> 1 fois / an (obligatoire par décret)</label>
+            <label><input type="radio" name="q2" value="b"> Tous les 5 ans uniquement</label>
+            <label><input type="radio" name="q2" value="c"> Uniquement en cas de panne</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q2"></div>
+        </div>
+
+        <div class="qcm-item" id="q3-block">
+          <div class="qcm-question">3. Quelle est la fréquence recommandée pour une CTA et pour une PAC ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q3" value="a"> CTA : 2 à 4 fois / an selon usage • PAC : 1 à 2 fois / an</label>
+            <label><input type="radio" name="q3" value="b"> CTA : tous les 3 ans • PAC : tous les 10 ans</label>
+            <label><input type="radio" name="q3" value="c"> CTA : 1 fois tous les 2 ans • PAC : jamais avant la casse</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="qcm-item" id="q4-block">
+          <div class="qcm-question">4. Quels outils numériques peuvent structurer et suivre un planning de maintenance préventive ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q4" value="a"> Un tableau Excel ou une GMAO</label>
+            <label><input type="radio" name="q4" value="b"> Uniquement un thermomètre mural</label>
+            <label><input type="radio" name="q4" value="c"> Une facture d'eau mensuelle</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q4"></div>
+        </div>
+
+        <div class="qcm-item" id="q5-block">
+          <div class="qcm-question">5. Pourquoi effectuer une maintenance avant les saisons extrêmes (hiver / été) ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q5" value="a"> Pour préparer les équipements avant les pics d'utilisation, éviter les pannes et mutualiser les passages</label>
+            <label><input type="radio" name="q5" value="b"> Pour arrêter définitivement la ventilation</label>
+            <label><input type="radio" name="q5" value="c"> Pour éviter de tenir un registre d'interventions</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q5"></div>
+        </div>
+
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider mes réponses</button>
+
+        <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULE_NUM = 2;
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) userPublicIP = data.ip;
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const correctAnswers = {
+      q1: { value: 'a', text: 'Elle réduit jusqu\'à 40 % les coûts curatifs' },
+      q2: { value: 'a', text: '1 fois / an (obligatoire par décret)' },
+      q3: { value: 'a', text: 'CTA : 2 à 4 fois / an selon usage • PAC : 1 à 2 fois / an' },
+      q4: { value: 'a', text: 'Un tableau Excel ou une GMAO' },
+      q5: { value: 'a', text: 'Pour préparer les équipements avant les pics d\'utilisation, éviter les pannes et mutualiser les passages' }
+    };
+
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions avant de valider.");
+        return;
+      }
+
+      lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    function generatePDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 2 – Maintenance préventive : outils, planning, fréquences", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      doc.setFontSize(11);
+      doc.text("2. Résultat de l'évaluation (QCM - 5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      doc.save(`Bilan_Module2_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+  </script>
+</body>
+</html>
