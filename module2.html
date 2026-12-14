@@ -859,4 +859,309 @@
         </div>
 
         <div class="open-q-item">
-          <div class="qcm-question">8. Que doit-on faire après chaque passage du technicien ?
+          <div class="qcm-question">8. Que doit-on faire après chaque passage du technicien ?</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Quelle est la fréquence recommandée pour entretenir une PAC ?</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Donne deux éléments à retrouver dans un registre de maintenance.</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des 10 questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction (10 Questions)</h3>
+          <ol>
+            <li><strong>Définition :</strong> interventions programmées à l'avance pour éviter les pannes, optimiser le rendement et garantir le confort.</li>
+            <li><strong>Trois équipements :</strong> par exemple chaudière gaz, PAC air/eau, CTA, VMC ou ventilo-convecteurs.</li>
+            <li><strong>Action annuelle chaudière :</strong> entretien / contrôle annuel obligatoire par décret.</li>
+            <li><strong>Utilité du planning :</strong> anticiper et organiser les interventions préventives dans le temps pour éviter les pannes et les dérives.</li>
+            <li><strong>Outil numérique :</strong> un tableau Excel ou une GMAO.</li>
+            <li><strong>Intervention CTA :</strong> contrôle des filtres, moteurs, échangeur ou nettoyage filtres/gaines / test reprise hiver.</li>
+            <li><strong>Avant les saisons extrêmes :</strong> éviter les pannes lors des pics d'utilisation (hiver/été), maintenir le confort et mutualiser les passages.</li>
+            <li><strong>Après le passage du technicien :</strong> mettre à jour et faire signer le registre d'interventions, noter les temps et pièces remplacées, archiver relevés/photos et suivre dans GTB/GMAO.</li>
+            <li><strong>Fréquence PAC :</strong> 1 à 2 fois / an (à adapter selon l'usage du site).</li>
+            <li><strong>Deux éléments du registre :</strong> par exemple le détail/signature de l'intervention et les pièces remplacées / relevés ou photos avant-après.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULE_NUM = 2;
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) userPublicIP = data.ip;
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    function checkPlanningExercise() {
+      const expected = {
+        'plan-chaudiere': 'Janvier',
+        'plan-cta-avril': 'Avril',
+        'plan-pac': 'Juin',
+        'plan-vc': 'Septembre',
+        'plan-cta-nov': 'Novembre'
+      };
+
+      let good = 0;
+      for (const [id, rightMonth] of Object.entries(expected)) {
+        if (document.getElementById(id).value === rightMonth) good++;
+      }
+
+      const fb = document.getElementById('planningFeedback');
+      fb.style.display = 'block';
+      fb.style.color = good === 5 ? '#10b981' : '#38bdf8';
+      fb.textContent = `Planification vérifiée : ${good} / 5 mois correspondant au planning préventif type (Janvier, Avril, Juin, Septembre, Novembre).`;
+    }
+
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleOpenCorrection() {
+      const box = document.getElementById('openCorrectionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const correctAnswers = {
+      q1: { value: 'a', text: "Elle réduit jusqu'à 40 % les coûts curatifs" },
+      q2: { value: 'a', text: '1 fois / an (obligatoire par décret)' },
+      q3: { value: 'a', text: 'CTA : 2 à 4 fois / an selon usage • PAC : 1 à 2 fois / an' },
+      q4: { value: 'a', text: 'Un tableau Excel ou une GMAO' },
+      q5: { value: 'a', text: "Pour préparer les équipements avant les pics d'utilisation, éviter les pannes et mutualiser les passages" }
+    };
+
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions du QCM avant de valider.");
+        return;
+      }
+
+      lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat du QCM : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    function generatePDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 2 – Maintenance préventive : outils, planning, fréquences", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      doc.setFontSize(11);
+      doc.text("2. Résultat du QCM (5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      yPos += 6;
+      if (yPos > 265) {
+        doc.addPage();
+        yPos = 20;
+      }
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Réponses aux 10 questions écrites", 15, yPos);
+      yPos += 8;
+
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      for (let i = 1; i <= 10; i++) {
+        const val = document.getElementById(`oq${i}`).value.trim() || "(Non renseignée)";
+        const lines = doc.splitTextToSize(`Q${i} : ${val}`, 175);
+        lines.forEach(line => {
+          if (yPos > 278) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(line, 18, yPos);
+          yPos += 5.5;
+        });
+      }
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      doc.save(`Bilan_Module2_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+  </script>
+</body>
+</html>
