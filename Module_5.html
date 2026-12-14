@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 5 – Réglementation, contrôles et carnets de maintenance</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #040b16 0%, #0a192f 50%, #112240 100%);
+      --card-bg: rgba(17, 34, 64, 0.85);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --accent-blue: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: rgba(4, 11, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
+    .course-title h1 {
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .course-title span {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+
+    .tracking-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      background: #0a192f;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(17, 34, 64, 0.6);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #040b16;
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      color: #ffffff;
+      font-size: 1.18rem;
+      margin: 22px 0 10px 0;
+    }
+
+    .card p {
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .card ul, .card ol {
+      margin-left: 22px;
+      margin-bottom: 15px;
+    }
+
+    .card li {
+      margin-bottom: 7px;
+    }
+
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-blue);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-weight: 500;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #020617;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background: rgba(7, 19, 38, 0.7);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    textarea, input[type="text"].open-answer {
+      background: #071326;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"].open-answer:focus {
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    input[type="text"].open-answer {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: #040b16;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 15px;
+      margin-right: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7dd3fc;
+    }
+
+    .correction-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .correction-box h3 {
+      color: var(--success);
+      margin-top: 0;
+    }
+
+    .qcm-item, .open-q-item {
+      background: rgba(7, 19, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.03rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .qcm-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: rgba(17, 34, 64, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qcm-options label:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .qcm-options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent-blue);
+    }
+
+    .qcm-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .qcm-score-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .input-group input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="brand-row">
+        <a href="index.html" class="btn-home">⬅ Accueil</a>
+        <div class="course-title">
+          <h1>Module 5 – Réglementation, contrôles et carnets de maintenance</h1>
+          <span>Durée : 1h | Conformité, contrôles & carnet de maintenance</span>
+        </div>
+      </div>
+
+      <div class="tracking-bar">
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" required />
+        </div>
+
+        <div class="timer-badge" title="Temps actif passé sur le module">
+          <span class="timer-status-dot" id="timerDot"></span>
+          <span>Temps : <strong id="timerDisplay">00:00:00</strong></span>
+        </div>
+
+        <button class="btn-pdf" onclick="generatePDF()">📄 Télécharger mon travail (PDF)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
+      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
+      <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + 10 Questions)</button>
+    </nav>
+
+    <!-- FENÊTRE 1 : VIDÉO + COURS COMPLET -->
+    <div id="tab-cours" class="tab-content active">
+      <div class="card">
+        <h2>🎥 Capsule vidéo du module</h2>
+        <div class="video-wrapper">
+          <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS -->
+          <iframe 
+            src="https://www.youtube.com/embed/VIDEO_ID_MODULE5" 
+            title="Vidéo de présentation - Module 5 Réglementation, contrôles et carnets de maintenance"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Objectif pédagogique</h2>
+        <p>
+          Connaître les obligations réglementaires liées à la maintenance des systèmes CVC, savoir répondre aux contrôles, et tenir à jour un carnet de maintenance conforme[cite: 11].
+        </p>
+
+        <h3>5.1 Cadre réglementaire de la maintenance CVC</h3>
+        <p>Plusieurs textes encadrent la maintenance des installations thermiques et de ventilation, notamment[cite: 11] :</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Réglementation</th>
+              <th>Équipement concerné</th>
+              <th>Obligation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Arrêté du 15/09/2009 (modifié 2020)</td>
+              <td>Chaudières &gt; 70 kW</td>
+              <td>Contrôle annuel obligatoire</td>
+            </tr>
+            <tr>
+              <td>Arrêté du 28/12/2015</td>
+              <td>PAC et climatisations ≥ 12 kW</td>
+              <td>Contrôle périodique (tous les 5 ans)</td>
+            </tr>
+            <tr>
+              <td>Code du travail / santé publique</td>
+              <td>VMC, CTA</td>
+              <td>Entretien pour QAI (qualité de l'air intérieur)</td>
+            </tr>
+            <tr>
+              <td>Décret tertiaire</td>
+              <td>Tous équipements tertiaires</td>
+              <td>Suivi conso / actions associées[cite: 11]</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Le propriétaire ou exploitant est responsable de la conformité[cite: 11].</p>
+
+        <h3>5.2 Carnet de maintenance : outil central</h3>
+        <p><strong>Contenu minimal :</strong></p>
+        <ul>
+          <li>Fiche technique des équipements</li>
+          <li>Historique des interventions (date, nature, pièces, technicien)</li>
+          <li>Rapports de contrôles réglementaires</li>
+          <li>Planning des maintenances préventives</li>
+          <li>Alertes / remarques / réserves[cite: 12]</li>
+        </ul>
+        <p><strong>Format :</strong> papier ou numérique (GMAO, Excel, PDF)[cite: 12].</p>
+        <div class="highlight-box">
+          📘 Un carnet bien tenu = preuve de sérieux + outil d'audit interne ou externe[cite: 12].
+        </div>
+
+        <h3>5.3 Contrôles possibles</h3>
+        <p><strong>Qui peut contrôler ?</strong></p>
+        <ul>
+          <li>Inspection de l'ADEME ou DREAL</li>
+          <li>Contrôle sécurité (ERP, IGH)</li>
+          <li>Audits internes / bailleurs / collectivités</li>
+          <li>Vérifications assurances en cas de sinistre[cite: 13]</li>
+        </ul>
+        <p><strong>Documents fréquemment demandés :</strong></p>
+        <ul>
+          <li>Carnet de maintenance</li>
+          <li>Contrats d'entretien</li>
+          <li>Rapports réglementaires (PAC, chaudière)</li>
+          <li>Fiches d'intervention récentes</li>
+          <li>Justification des actions correctives[cite: 13]</li>
+        </ul>
+
+        <h3>5.4 Bonnes pratiques de conformité</h3>
+        <ul>
+          <li>Tenir à jour un planning annuel clair</li>
+          <li>Exiger une traçabilité complète de chaque intervention</li>
+          <li>Archiver numériquement les rapports (facilement accessibles)</li>
+          <li>Impliquer les prestataires dans la conformité documentaire[cite: 13]</li>
+        </ul>
+        <div class="highlight-box">
+          ✔ Anticiper les contrôles = éviter les sanctions ou mises en demeure[cite: 13].
+        </div>
+        <div class="highlight-box">
+          📎 <strong>Livrable du module :</strong> Modèle simplifié de carnet de maintenance (checklist + registre d'interventions)[cite: 13].
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 2 : CAS PRATIQUE & CORRECTION -->
+    <div id="tab-pratique" class="tab-content">
+      <div class="card">
+        <h2>🛠️ Mise en situation & Livrable attendu</h2>
+        <div class="highlight-box">
+          <strong>Livrable du module :</strong> Modèle simplifié de carnet de maintenance (checklist + registre d'interventions)[cite: 13].
+        </div>
+
+        <h3>Consignes de travail :</h3>
+        <ol>
+          <li>Un bâtiment tertiaire dispose d'une chaudière &gt; 70 kW, d'une PAC ≥ 12 kW, d'une VMC/CTA et est soumis au décret tertiaire. Un contrôle (ADEME/DREAL, sécurité ERP/IGH, bailleur ou assurance) est annoncé[cite: 11, 13].</li>
+          <li>Listez les documents à préparer et les points à vérifier pour être prêt lors de cet audit externe[cite: 13].</li>
+          <li>Rédigez la structure de votre <strong>modèle simplifié de carnet de maintenance</strong> (checklist + registre d'interventions) ci-dessous (ce texte sera inclus dans votre bilan PDF)[cite: 13].</li>
+        </ol>
+
+        <label for="caseStudyResponse"><strong>Votre compte-rendu de cas pratique :</strong></label>
+        <textarea id="caseStudyResponse" placeholder="Saisissez ici les documents à réunir pour le contrôle, les bonnes pratiques d'archivage et la structure de votre carnet de maintenance (checklist + registre d'interventions)..."></textarea>
+
+        <button class="btn-action" onclick="toggleCorrection()">👁️ Afficher / Masquer la correction type</button>
+
+        <div id="correctionBox" class="correction-box">
+          <h3>✅ Éléments de correction attendus</h3>
+          <ul>
+            <li><strong>Documents demandés lors d'un contrôle :</strong> carnet de maintenance à jour, contrats d'entretien, rapports réglementaires (chaudière &gt; 70 kW contrôle annuel, PAC/clim ≥ 12 kW contrôle périodique tous les 5 ans), fiches d'intervention récentes et justification des actions correctives (en rappelant que le propriétaire ou exploitant est responsable de la conformité)[cite: 11, 13].</li>
+            <li><strong>Bonnes pratiques de conformité :</strong> planning annuel clair, traçabilité complète de chaque intervention, archivage numérique facilement accessible des rapports et implication des prestataires dans la conformité documentaire[cite: 13].</li>
+            <li><strong>Carnet de maintenance simplifié :</strong> fiche technique des équipements, checklist de contrôle, registre d'interventions (date, nature, pièces, technicien), rapports réglementaires, planning préventif et alertes/remarques/réserves (au format papier ou numérique : GMAO, Excel, PDF)[cite: 12, 13].</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FENÊTRE 3 : QCM (5 QUESTIONS) + 10 QUESTIONS ÉCRITES -->
+    <div id="tab-qcm" class="tab-content">
+      <div class="card">
+        <h2>📝 Partie 1 – QCM d'évaluation (5 Questions)</h2>
+        <p>Sélectionnez une seule bonne réponse par question puis cliquez sur <strong>« Valider le QCM »</strong>.</p>
+
+        <div class="qcm-item" id="q1-block">
+          <div class="qcm-question">1. Quelle est la périodicité de contrôle indiquée pour une PAC ou climatisation ≥ 12 kW (arrêté du 28/12/2015) ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q1" value="a"> Contrôle périodique tous les 5 ans</label>
+            <label><input type="radio" name="q1" value="b"> Tous les 20 ans uniquement</label>
+            <label><input type="radio" name="q1" value="c"> Aucun contrôle prévu</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q1"></div>
+        </div>
+
+        <div class="qcm-item" id="q2-block">
+          <div class="qcm-question">2. Que prévoit l'arrêté du 15/09/2009 (modifié 2020) pour les chaudières &gt; 70 kW ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q2" value="a"> Un contrôle annuel obligatoire</label>
+            <label><input type="radio" name="q2" value="b"> Un contrôle tous les 8 ans</label>
+            <label><input type="radio" name="q2" value="c"> Uniquement un contrôle visuel par les usagers</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q2"></div>
+        </div>
+
+        <div class="qcm-item" id="q3-block">
+          <div class="qcm-question">3. Qui est responsable du respect des obligations réglementaires de maintenance CVC ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q3" value="a"> Le propriétaire ou l'exploitant</label>
+            <label><input type="radio" name="q3" value="b"> Uniquement le fournisseur d'accès internet</label>
+            <label><input type="radio" name="q3" value="c"> Personne n'est responsable</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="qcm-item" id="q4-block">
+          <div class="qcm-question">4. Quels formats peut prendre un carnet de maintenance ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q4" value="a"> Papier ou numérique (GMAO, Excel, PDF)</label>
+            <label><input type="radio" name="q4" value="b"> Uniquement gravé sur métal</label>
+            <label><input type="radio" name="q4" value="c"> Uniquement oral lors d'une réunion</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q4"></div>
+        </div>
+
+        <div class="qcm-item" id="q5-block">
+          <div class="qcm-question">5. Quel est l'intérêt d'anticiper les contrôles et de tenir à jour ses documents ?</div>
+          <div class="qcm-options">
+            <label><input type="radio" name="q5" value="a"> Éviter les sanctions ou mises en demeure et disposer d'une preuve de conformité lors des audits</label>
+            <label><input type="radio" name="q5" value="b"> Empêcher tout contrôle de la DREAL, de l'ADEME ou de l'assurance</label>
+            <label><input type="radio" name="q5" value="c"> Supprimer le besoin d'avoir des rapports d'intervention</label>
+          </div>
+          <div class="qcm-feedback" id="fb-q5"></div>
+        </div>
+
+        <button class="btn-action" onclick="evaluateQCM()">✔️ Valider le QCM</button>
+        <div id="qcmScoreBanner" class="qcm-score-banner"></div>
+      </div>
+
+      <!-- PARTIE 2 : LES 10 QUESTIONS ÉCRITES DU MODULE 5 -->
+      <div class="card">
+        <h2>✍️ Partie 2 – Questionnaire écrit du Module 5 (10 Questions)</h2>
+        <p>Répondez aux 10 questions du module ci-dessous : vos réponses seront reprises dans votre bilan PDF[cite: 13].</p>
+
+        <div class="open-q-item">
+          <div class="qcm-question">1. Quel est le rôle d'un carnet de maintenance ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq1" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">2. Que dit la réglementation sur les chaudières &gt; 70 kW ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq2" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">3. Quelle est la périodicité de contrôle pour une PAC ≥ 12 kW ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq3" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">4. Qui est responsable du respect de ces obligations ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq4" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">5. Que doit contenir un carnet bien tenu ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq5" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">6. Donne deux exemples de documents pouvant être demandés lors d'un contrôle.[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq6" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">7. Que faire pour être prêt en cas d'audit externe ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq7" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">8. Donne une bonne pratique pour archiver les rapports.[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq8" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">9. Pourquoi impliquer le prestataire dans la traçabilité ?[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq9" placeholder="Votre réponse..." />
+        </div>
+
+        <div class="open-q-item">
+          <div class="qcm-question">10. Donne un outil numérique qui peut remplacer un carnet papier.[cite: 13]</div>
+          <input type="text" class="open-answer" id="oq10" placeholder="Votre réponse..." />
+        </div>
+
+        <button class="btn-action" onclick="toggleOpenCorrection()">👁️ Afficher / Masquer le corrigé des 10 questions</button>
+
+        <div id="openCorrectionBox" class="correction-box">
+          <h3>✅ Repères de correction (10 Questions)</h3>
+          <ol>
+            <li><strong>Rôle du carnet de maintenance :</strong> outil central servant de preuve de sérieux et d'outil d'audit interne ou externe pour suivre la conformité et l'entretien des équipements[cite: 12].</li>
+            <li><strong>Chaudières &gt; 70 kW :</strong> contrôle annuel obligatoire (arrêté du 15/09/2009 modifié 2020)[cite: 11].</li>
+            <li><strong>Périodicité PAC ≥ 12 kW :</strong> contrôle périodique tous les 5 ans (arrêté du 28/12/2015)[cite: 11].</li>
+            <li><strong>Responsable de la conformité :</strong> le propriétaire ou l'exploitant[cite: 11].</li>
+            <li><strong>Contenu minimal d'un carnet bien tenu :</strong> fiche technique des équipements, historique des interventions (date, nature, pièces, technicien), rapports de contrôles réglementaires, planning des maintenances préventives, et alertes / remarques / réserves[cite: 12].</li>
+            <li><strong>Deux exemples de documents demandés :</strong> par exemple carnet de maintenance, contrats d'entretien, rapports réglementaires (PAC, chaudière), fiches d'intervention récentes ou justification des actions correctives[cite: 13].</li>
+            <li><strong>Être prêt en cas d'audit externe :</strong> tenir à jour le carnet et un planning annuel clair, assurer une traçabilité complète, archiver numériquement les rapports facilement accessibles et anticiper les contrôles[cite: 12, 13].</li>
+            <li><strong>Archiver les rapports :</strong> archiver numériquement les rapports de manière à ce qu'ils soient facilement accessibles[cite: 13].</li>
+            <li><strong>Impliquer le prestataire dans la traçabilité :</strong> assurer la conformité documentaire, obtenir les fiches/rapports d'intervention complets et éviter les sanctions ou mises en demeure[cite: 13].</li>
+            <li><strong>Outil numérique :</strong> GMAO, Excel ou PDF[cite: 12].</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULE_NUM = 5;
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+    document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+
+    let elapsedSeconds = parseInt(localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_time`) || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.ip) userPublicIP = data.ip;
+      })
+      .catch(() => {
+        userPublicIP = "Non disponible (réseau local / hors-ligne)";
+      });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+    setInterval(() => {
+      if (isWindowActive) {
+        elapsedSeconds++;
+        localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_time`, elapsedSeconds);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    function toggleCorrection() {
+      const box = document.getElementById('correctionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleOpenCorrection() {
+      const box = document.getElementById('openCorrectionBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const correctAnswers = {
+      q1: { value: 'a', text: 'Contrôle périodique tous les 5 ans' },
+      q2: { value: 'a', text: 'Un contrôle annuel obligatoire' },
+      q3: { value: 'a', text: "Le propriétaire ou l'exploitant" },
+      q4: { value: 'a', text: 'Papier ou numérique (GMAO, Excel, PDF)' },
+      q5: { value: 'a', text: 'Éviter les sanctions ou mises en demeure et disposer d\'une preuve de conformité lors des audits' }
+    };
+
+    let lastQcmScore = localStorage.getItem(`dexforma_cvc_m${MODULE_NUM}_score`) || "Non réalisé";
+    let qcmDetailsForPdf = [];
+
+    function evaluateQCM() {
+      let score = 0;
+      let allAnswered = true;
+      qcmDetailsForPdf = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const qKey = 'q' + i;
+        const selected = document.querySelector(`input[name="${qKey}"]:checked`);
+        const fbEl = document.getElementById(`fb-${qKey}`);
+
+        if (!selected) {
+          allAnswered = false;
+          fbEl.style.display = 'block';
+          fbEl.style.color = '#f59e0b';
+          fbEl.textContent = '⚠️ Veuillez sélectionner une réponse pour cette question.';
+          qcmDetailsForPdf.push(`Question ${i} : Non répondue`);
+        } else {
+          const selectedLabel = selected.parentElement.textContent.trim();
+          fbEl.style.display = 'block';
+          if (selected.value === correctAnswers[qKey].value) {
+            score++;
+            fbEl.style.color = '#10b981';
+            fbEl.textContent = '✅ Bonne réponse !';
+            qcmDetailsForPdf.push(`Question ${i} : Correct (${selectedLabel})`);
+          } else {
+            fbEl.style.color = '#ef4444';
+            fbEl.textContent = `❌ Incorrect. La bonne réponse était : ${correctAnswers[qKey].text}`;
+            qcmDetailsForPdf.push(`Question ${i} : Incorrect (Réponse choisie : ${selectedLabel})`);
+          }
+        }
+      }
+
+      if (!allAnswered) {
+        alert("Veuillez répondre aux 5 questions du QCM avant de valider.");
+        return;
+      }
+
+      lastQcmScore = `${score} / 5`;
+      localStorage.setItem(`dexforma_cvc_m${MODULE_NUM}_score`, lastQcmScore);
+
+      const banner = document.getElementById('qcmScoreBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat du QCM : <span style="color: #38bdf8;">${score} / 5</span>`;
+    }
+
+    function generatePDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom en haut de la page avant de télécharger votre PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const timeStr = now.toLocaleTimeString('fr-FR');
+      const durationStr = formatTime(elapsedSeconds);
+      const caseStudyText = document.getElementById('caseStudyResponse').value.trim() || "Aucune réponse saisie dans le cas pratique.";
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("ATTESTATION DE RÉALISATION & BILAN DE MODULE", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(56, 189, 248);
+      doc.text("Module 5 – Réglementation, contrôles et carnets de maintenance", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Informations et traçabilité de l'apprenant", 15, 48);
+
+      doc.setDrawColor(200, 200, 200);
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 52, 180, 36, 'FD');
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 60);
+      doc.text(`Prénom : ${firstName}`, 110, 60);
+      doc.text(`Date de génération : ${dateStr} à ${timeStr}`, 20, 69);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 69);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Temps actif enregistré sur le module : ${durationStr}`, 20, 79);
+
+      doc.setFontSize(11);
+      doc.text("2. Résultat du QCM (5 questions)", 15, 102);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Note obtenue : ${lastQcmScore}`, 20, 110);
+
+      doc.setFont("helvetica", "normal");
+      let yPos = 118;
+      if (qcmDetailsForPdf.length > 0) {
+        qcmDetailsForPdf.forEach(line => {
+          const splitLine = doc.splitTextToSize(line, 170);
+          doc.text(splitLine, 20, yPos);
+          yPos += (splitLine.length * 5) + 2;
+        });
+      } else {
+        doc.text("Le QCM n'a pas encore été validé avant l'export.", 20, yPos);
+        yPos += 8;
+      }
+
+      yPos += 6;
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Compte-rendu du Cas Pratique", 15, yPos);
+
+      yPos += 8;
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      const splitCaseText = doc.splitTextToSize(caseStudyText, 175);
+
+      splitCaseText.forEach(line => {
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, 18, yPos);
+        yPos += 6;
+      });
+
+      yPos += 6;
+      if (yPos > 265) {
+        doc.addPage();
+        yPos = 20;
+      }
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Réponses aux 10 questions écrites", 15, yPos);
+      yPos += 8;
+
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      for (let i = 1; i <= 10; i++) {
+        const val = document.getElementById(`oq${i}`).value.trim() || "(Non renseignée)";
+        const lines = doc.splitTextToSize(`Q${i} : ${val}`, 175);
+        lines.forEach(line => {
+          if (yPos > 278) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(line, 18, yPos);
+          yPos += 5.5;
+        });
+      }
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`Document généré numériquement – ${lastName.toUpperCase()} ${firstName} – IP : ${userPublicIP} – Page ${i}/${pageCount}`, 15, 290);
+      }
+
+      doc.save(`Bilan_Module5_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+  </script>
+</body>
+</html>
