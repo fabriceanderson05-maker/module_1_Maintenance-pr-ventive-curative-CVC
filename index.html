@@ -199,30 +199,46 @@
     }
 
     .progress-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 25px;
-    }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 25px;
+}
 
-    .stat-box span {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 52px;
+}
 
-    .stat-box strong {
-      font-size: 1.2rem;
-      color: #fff;
-    }
+.stat-box span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
 
-    .timer-status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: var(--success);
-      display: inline-block;
-      margin-right: 6px;
-    }
+.stat-box strong {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.timer-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--success);
+  flex-shrink: 0;
+}
+
+.timer-status-dot.paused {
+  background-color: var(--warning);
+}
 
     .timer-status-dot.paused {
       background-color: var(--warning);
@@ -427,19 +443,19 @@
         👋 Renseignez votre NOM et votre Prénom en haut à droite pour mémoriser votre suivi sur tous les modules.
       </div>
       <div class="progress-stats">
-        <div class="stat-box">
-          <span>Modules évalués</span>
-          <strong id="statCompleted">0 / 6</strong>
-        </div>
-        <div class="stat-box">
-          <span><span class="timer-status-dot" id="homeTimerDot"></span>Connecté</span>
-          <strong id="statHomeTime" style="color: #38bdf8;">00:00:00</strong>
-        </div>
-        <div class="stat-box">
-          <span>Temps cumulé</span>
-          <strong id="statTotalTime" style="color: #10b981;">00:00:00</strong>
-        </div>
-      </div>
+  <div class="stat-box">
+    <span>Modules évalués</span>
+    <strong id="statCompleted">0 / 6</strong>
+  </div>
+  <div class="stat-box">
+    <span><i class="timer-status-dot" id="homeTimerDot"></i>Connecté</span>
+    <strong id="statHomeTime" style="color: #38bdf8;">00:00:00</strong>
+  </div>
+  <div class="stat-box">
+    <span>Temps cumulé</span>
+    <strong id="statTotalTime" style="color: #10b981;">00:00:00</strong>
+  </div>
+</div>
     </section>
 
     <!-- GRILLE DES 6 MODULES -->
