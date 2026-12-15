@@ -432,6 +432,23 @@
       .input-group input {
         width: 125px;
       }
+      .btn-reset {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-reset:hover {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
     }
   </style>
 </head>
@@ -451,6 +468,7 @@
           <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" />
         </div>
         <button class="btn-pdf" onclick="generateGlobalPDF()">📄 Bilan Global (PDF)</button>
+        <button type="button" class="btn-reset" onclick="resetAllLearnerData()">🗑️ Réinitialiser</button>
       </div>
     </div>
   </header>
@@ -856,6 +874,27 @@
 
       doc.save(`Bilan_Global_CVC_DEXFORMA_${lastName.toUpperCase()}_${firstName}.pdf`);
     }
+    function resetAllLearnerData() {
+  const ok = confirm(
+    "Voulez-vous vraiment effacer l'identité, les temps passés, les scores QCM et toutes les réponses enregistrées sur ce navigateur ?"
+  );
+  if (!ok) return;
+
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('dexforma_cvc_')) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach(key => localStorage.removeItem(key));
+
+  document.getElementById('learnerLastName').value = '';
+  document.getElementById('learnerFirstName').value = '';
+  homeSeconds = 0;
+  updateWelcomeBanner('', '');
+  refreshDashboardStats();
+}
   </script>
 </body>
 </html>
