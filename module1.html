@@ -1136,6 +1136,84 @@
       const fileName = `Bilan_Module1_CVC_${lastName.toUpperCase()}_${firstName}.pdf`;
       doc.save(fileName);
     }
+    // =========================================================================
+// SAUVEGARDE AUTOMATIQUE DES RÉPONSES (CAS PRATIQUE, QUESTIONS & QCM)
+// =========================================================================
+function getModuleStorageKey(suffix) {
+  return `dexforma_cvc_m${MODULE_NUM}_${suffix}`;
+}
+
+function saveModuleAnswers() {
+  const caseEl = document.getElementById('caseStudyResponse');
+  if (caseEl) {
+    localStorage.setItem(getModuleStorageKey('case'), caseEl.value);
+  }
+
+  for (let i = 1; i <= 10; i++) {
+    const oqEl = document.getElementById(`oq${i}`);
+    if (oqEl) {
+      localStorage.setItem(getModuleStorageKey(`oq${i}`), oqEl.value);
+    }
+  }
+
+  const qcmSelections = {};
+  for (let q = 1; q <= 5; q++) {
+    const checked = document.querySelector(`input[name="q${q}"]:checked`);
+    if (checked) {
+      qcmSelections[`q${q}`] = checked.value;
+    }
+  }
+  localStorage.setItem(getModuleStorageKey('qcm_draft'), JSON.stringify(qcmSelections));
+}
+
+function restoreModuleAnswers() {
+  const caseEl = document.getElementById('caseStudyResponse');
+  if (caseEl) {
+    const savedCase = localStorage.getItem(getModuleStorageKey('case'));
+    if (savedCase !== null) caseEl.value = savedCase;
+  }
+
+  for (let i = 1; i <= 10; i++) {
+    const oqEl = document.getElementById(`oq${i}`);
+    if (oqEl) {
+      const savedOq = localStorage.getItem(getModuleStorageKey(`oq${i}`));
+      if (savedOq !== null) oqEl.value = savedOq;
+    }
+  }
+
+  try {
+    const rawQcm = localStorage.getItem(getModuleStorageKey('qcm_draft'));
+    if (rawQcm) {
+      const qcmSelections = JSON.parse(rawQcm);
+      Object.entries(qcmSelections).forEach(([qName, val]) => {
+        const radio = document.querySelector(`input[name="${qName}"][value="${val}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+  } catch (e) {
+    // Ignore si JSON mal formé
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  restoreModuleAnswers();
+
+  const caseEl = document.getElementById('caseStudyResponse');
+  if (caseEl) {
+    caseEl.addEventListener('input', saveModuleAnswers);
+  }
+
+  for (let i = 1; i <= 10; i++) {
+    const oqEl = document.getElementById(`oq${i}`);
+    if (oqEl) {
+      oqEl.addEventListener('input', saveModuleAnswers);
+    }
+  }
+
+  document.querySelectorAll('.qcm-options input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', saveModuleAnswers);
+  });
+});
   </script>
 </body>
 </html>
