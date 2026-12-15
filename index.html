@@ -432,10 +432,10 @@
       .input-group input {
         width: 125px;
       }
-     .btn-reset {
-  background: linear-gradient(135deg, #0369a1, #0284c7);
+     .btn-pdf,
+.btn-reset {
   color: #fff;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: none;
   padding: 9px 16px;
   border-radius: 6px;
   font-weight: 600;
@@ -444,9 +444,12 @@
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.btn-reset:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+.btn-pdf {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+}
+
+.btn-reset {
+  background: linear-gradient(135deg, #0369a1, #0284c7);
 }
     }
   </style>
