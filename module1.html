@@ -1197,6 +1197,33 @@ function restoreModuleAnswers() {
 
 window.addEventListener('DOMContentLoaded', () => {
   restoreModuleAnswers();
+
+  const savedScore = localStorage.getItem(getModuleStorageKey('score'));
+  if (savedScore) {
+    lastQcmScore = savedScore;
+    const banner = document.getElementById('qcmScoreBanner');
+    if (banner) {
+      banner.style.display = 'block';
+      banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${savedScore}</span>`;
+    }
+  }
+
+  const caseEl = document.getElementById('caseStudyResponse');
+  if (caseEl) {
+    caseEl.addEventListener('input', saveModuleAnswers);
+  }
+
+  for (let i = 1; i <= 10; i++) {
+    const oqEl = document.getElementById(`oq${i}`);
+    if (oqEl) {
+      oqEl.addEventListener('input', saveModuleAnswers);
+    }
+  }
+
+  document.querySelectorAll('.qcm-options input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', saveModuleAnswers);
+  });
+});
 const savedScore = localStorage.getItem(getModuleStorageKey('score'));
 if (savedScore) {
   lastQcmScore = savedScore;
