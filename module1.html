@@ -1197,7 +1197,15 @@ function restoreModuleAnswers() {
 
 window.addEventListener('DOMContentLoaded', () => {
   restoreModuleAnswers();
-
+const savedScore = localStorage.getItem(getModuleStorageKey('score'));
+if (savedScore) {
+  lastQcmScore = savedScore;
+  const banner = document.getElementById('qcmScoreBanner');
+  if (banner) {
+    banner.style.display = 'block';
+    banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${savedScore}</span>`;
+  }
+}
   const caseEl = document.getElementById('caseStudyResponse');
   if (caseEl) {
     caseEl.addEventListener('input', saveModuleAnswers);
