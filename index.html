@@ -434,10 +434,10 @@
       }
      .btn-pdf,
 .btn-reset {
-  color: #282c43;
+  color: #fff;
   border: none;
-  padding: 11px 18px;
-  border-radius: 1px;
+  padding: 9px 16px;
+  border-radius: 6px;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -450,6 +450,12 @@
 
 .btn-reset {
   background: linear-gradient(135deg, #0369a1, #0284c7);
+}
+
+.btn-pdf:hover,
+.btn-reset:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
 }
     }
   </style>
@@ -465,12 +471,13 @@
       </div>
 
       <div class="tracking-bar">
-        <div class="input-group">
-          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" />
-          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" />
-        </div>
-        <button type="button" class="btn-reset" onclick="resetAllLearnerData()">↻ Réinitialiser</button>
-      </div>
+  <div class="input-group">
+    <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" />
+    <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" />
+  </div>
+  <button class="btn-pdf" onclick="generateGlobalPDF()">📄 Bilan Global (PDF)</button>
+  <button type="button" class="btn-reset" onclick="resetAllLearnerData()">↻ Réinitialiser</button>
+</div>
     </div>
   </header>
 
