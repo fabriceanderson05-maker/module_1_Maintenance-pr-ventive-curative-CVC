@@ -484,7 +484,7 @@
         <a href="index.html" class="btn-home">⬅ Accueil</a>
         <div class="course-title">
           <h1>Module 1 – Introduction aux systèmes CVC et principes de fonctionnement</h1>
-          <span>Durée estimée : 1h00 | Chauffage, Ventilation, Climatisation & régulation</span>
+          <span>Durée estimée : 1h00 | Chauffage, Ventilation, Climatisation &amp; régulation</span>
         </div>
       </div>
 
@@ -507,8 +507,8 @@
   <div class="container">
     <!-- NAVIGATION ENTRE LES 3 FENÊTRES -->
     <nav class="tabs-nav">
-      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours & Vidéo</button>
-      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique & Correction</button>
+      <button class="tab-btn active" onclick="openTab('tab-cours', this)">1. Support de Cours &amp; Vidéo</button>
+      <button class="tab-btn" onclick="openTab('tab-pratique', this)">2. Cas Pratique &amp; Correction</button>
       <button class="tab-btn" onclick="openTab('tab-qcm', this)">3. Évaluation (QCM 5 Q/R + Questions)</button>
     </nav>
 
@@ -522,10 +522,10 @@
         <h2>🎥 Capsule vidéo du module</h2>
         <div class="video-wrapper">
           <!-- COLLER TON LIEN YOUTUBE EMBED DANS L'ATTRIBUT src CI-DESSOUS -->
-          <iframe 
-            src="https://www.youtube.com/embed/VIDEO_ID_MODULE1" 
+          <iframe
+            src="https://www.youtube.com/embed/VIDEO_ID_MODULE1"
             title="Vidéo de présentation - Module 1 CVC"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>
         </div>
@@ -535,7 +535,7 @@
       <div class="card">
         <h2>🎯 Objectif pédagogique</h2>
         <p>
-          Comprendre les composants clés des systèmes <strong>CVC (Chauffage, Ventilation, Climatisation)</strong>, 
+          Comprendre les composants clés des systèmes <strong>CVC (Chauffage, Ventilation, Climatisation)</strong>,
           leur rôle dans un bâtiment, et les bases de leur fonctionnement pour mieux les entretenir et les exploiter.
         </p>
 
@@ -651,7 +651,7 @@
     <!-- ===================================================================== -->
     <div id="tab-pratique" class="tab-content">
       <div class="card">
-        <h2>🛠️ Mise en situation & Livrable attendu</h2>
+        <h2>🛠️ Mise en situation &amp; Livrable attendu</h2>
         <div class="highlight-box">
           <strong>Livrable attendu :</strong> Schéma annoté du système CVC du bâtiment ou d'un équipement-type (à compléter à partir du plan réel).
         </div>
@@ -1136,119 +1136,95 @@
       const fileName = `Bilan_Module1_CVC_${lastName.toUpperCase()}_${firstName}.pdf`;
       doc.save(fileName);
     }
+
     // =========================================================================
-// SAUVEGARDE AUTOMATIQUE DES RÉPONSES (CAS PRATIQUE, QUESTIONS & QCM)
-// =========================================================================
-function getModuleStorageKey(suffix) {
-  return `dexforma_cvc_m${MODULE_NUM}_${suffix}`;
-}
-
-function saveModuleAnswers() {
-  const caseEl = document.getElementById('caseStudyResponse');
-  if (caseEl) {
-    localStorage.setItem(getModuleStorageKey('case'), caseEl.value);
-  }
-
-  for (let i = 1; i <= 10; i++) {
-    const oqEl = document.getElementById(`oq${i}`);
-    if (oqEl) {
-      localStorage.setItem(getModuleStorageKey(`oq${i}`), oqEl.value);
+    // 7. SAUVEGARDE AUTOMATIQUE DES RÉPONSES (CAS PRATIQUE, QUESTIONS & QCM)
+    // =========================================================================
+    function getModuleStorageKey(suffix) {
+      return `dexforma_cvc_m${MODULE_NUM}_${suffix}`;
     }
-  }
 
-  const qcmSelections = {};
-  for (let q = 1; q <= 5; q++) {
-    const checked = document.querySelector(`input[name="q${q}"]:checked`);
-    if (checked) {
-      qcmSelections[`q${q}`] = checked.value;
+    function saveModuleAnswers() {
+      const caseEl = document.getElementById('caseStudyResponse');
+      if (caseEl) {
+        localStorage.setItem(getModuleStorageKey('case'), caseEl.value);
+      }
+
+      for (let i = 1; i <= 10; i++) {
+        const oqEl = document.getElementById(`oq${i}`);
+        if (oqEl) {
+          localStorage.setItem(getModuleStorageKey(`oq${i}`), oqEl.value);
+        }
+      }
+
+      const qcmSelections = {};
+      for (let q = 1; q <= 5; q++) {
+        const checked = document.querySelector(`input[name="q${q}"]:checked`);
+        if (checked) {
+          qcmSelections[`q${q}`] = checked.value;
+        }
+      }
+      localStorage.setItem(getModuleStorageKey('qcm_draft'), JSON.stringify(qcmSelections));
     }
-  }
-  localStorage.setItem(getModuleStorageKey('qcm_draft'), JSON.stringify(qcmSelections));
-}
 
-function restoreModuleAnswers() {
-  const caseEl = document.getElementById('caseStudyResponse');
-  if (caseEl) {
-    const savedCase = localStorage.getItem(getModuleStorageKey('case'));
-    if (savedCase !== null) caseEl.value = savedCase;
-  }
+    function restoreModuleAnswers() {
+      const caseEl = document.getElementById('caseStudyResponse');
+      if (caseEl) {
+        const savedCase = localStorage.getItem(getModuleStorageKey('case'));
+        if (savedCase !== null) caseEl.value = savedCase;
+      }
 
-  for (let i = 1; i <= 10; i++) {
-    const oqEl = document.getElementById(`oq${i}`);
-    if (oqEl) {
-      const savedOq = localStorage.getItem(getModuleStorageKey(`oq${i}`));
-      if (savedOq !== null) oqEl.value = savedOq;
+      for (let i = 1; i <= 10; i++) {
+        const oqEl = document.getElementById(`oq${i}`);
+        if (oqEl) {
+          const savedOq = localStorage.getItem(getModuleStorageKey(`oq${i}`));
+          if (savedOq !== null) oqEl.value = savedOq;
+        }
+      }
+
+      try {
+        const rawQcm = localStorage.getItem(getModuleStorageKey('qcm_draft'));
+        if (rawQcm) {
+          const qcmSelections = JSON.parse(rawQcm);
+          Object.entries(qcmSelections).forEach(([qName, val]) => {
+            const radio = document.querySelector(`input[name="${qName}"][value="${val}"]`);
+            if (radio) radio.checked = true;
+          });
+        }
+      } catch (e) {
+        // Ignore si JSON mal formé
+      }
     }
-  }
 
-  try {
-    const rawQcm = localStorage.getItem(getModuleStorageKey('qcm_draft'));
-    if (rawQcm) {
-      const qcmSelections = JSON.parse(rawQcm);
-      Object.entries(qcmSelections).forEach(([qName, val]) => {
-        const radio = document.querySelector(`input[name="${qName}"][value="${val}"]`);
-        if (radio) radio.checked = true;
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreModuleAnswers();
+
+      const savedScore = localStorage.getItem(getModuleStorageKey('score'));
+      if (savedScore) {
+        lastQcmScore = savedScore;
+        const banner = document.getElementById('qcmScoreBanner');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${savedScore}</span>`;
+        }
+      }
+
+      const caseEl = document.getElementById('caseStudyResponse');
+      if (caseEl) {
+        caseEl.addEventListener('input', saveModuleAnswers);
+      }
+
+      for (let i = 1; i <= 10; i++) {
+        const oqEl = document.getElementById(`oq${i}`);
+        if (oqEl) {
+          oqEl.addEventListener('input', saveModuleAnswers);
+        }
+      }
+
+      document.querySelectorAll('.qcm-options input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', saveModuleAnswers);
       });
-    }
-  } catch (e) {
-    // Ignore si JSON mal formé
-  }
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  restoreModuleAnswers();
-
-  const savedScore = localStorage.getItem(getModuleStorageKey('score'));
-  if (savedScore) {
-    lastQcmScore = savedScore;
-    const banner = document.getElementById('qcmScoreBanner');
-    if (banner) {
-      banner.style.display = 'block';
-      banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${savedScore}</span>`;
-    }
-  }
-
-  const caseEl = document.getElementById('caseStudyResponse');
-  if (caseEl) {
-    caseEl.addEventListener('input', saveModuleAnswers);
-  }
-
-  for (let i = 1; i <= 10; i++) {
-    const oqEl = document.getElementById(`oq${i}`);
-    if (oqEl) {
-      oqEl.addEventListener('input', saveModuleAnswers);
-    }
-  }
-
-  document.querySelectorAll('.qcm-options input[type="radio"]').forEach(radio => {
-    radio.addEventListener('change', saveModuleAnswers);
-  });
-});
-const savedScore = localStorage.getItem(getModuleStorageKey('score'));
-if (savedScore) {
-  lastQcmScore = savedScore;
-  const banner = document.getElementById('qcmScoreBanner');
-  if (banner) {
-    banner.style.display = 'block';
-    banner.innerHTML = `Résultat de votre évaluation : <span style="color: #38bdf8;">${savedScore}</span>`;
-  }
-}
-  const caseEl = document.getElementById('caseStudyResponse');
-  if (caseEl) {
-    caseEl.addEventListener('input', saveModuleAnswers);
-  }
-
-  for (let i = 1; i <= 10; i++) {
-    const oqEl = document.getElementById(`oq${i}`);
-    if (oqEl) {
-      oqEl.addEventListener('input', saveModuleAnswers);
-    }
-  }
-
-  document.querySelectorAll('.qcm-options input[type="radio"]').forEach(radio => {
-    radio.addEventListener('change', saveModuleAnswers);
-  });
-});
+    });
   </script>
 </body>
 </html>
