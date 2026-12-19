@@ -125,6 +125,25 @@
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
     }
 
+    /* Même style que "Accéder au module" (.btn-module) */
+    .btn-reset {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue);
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
     /* Conteneur Principal */
     .container {
       max-width: 1200px;
@@ -210,6 +229,7 @@
       flex-direction: column;
       justify-content: flex-end;
       min-height: 52px;
+      min-width: 118px;
     }
 
     .stat-box span {
@@ -220,12 +240,19 @@
       line-height: 1.2;
       color: var(--text-muted);
       margin-bottom: 4px;
+      white-space: nowrap;
     }
 
     .stat-box strong {
       font-size: 1.2rem;
       line-height: 1.2;
       color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      display: inline-block;
+      min-width: 8ch;
+      white-space: nowrap;
     }
 
     .timer-status-dot {
@@ -384,6 +411,7 @@
     .module-status {
       font-size: 0.82rem;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .module-status.done {
@@ -432,31 +460,6 @@
       .input-group input {
         width: 125px;
       }
-     .btn-pdf,
-.btn-reset {
-  color: #fff;
-  border: none;
-  padding: 9px 16px;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.btn-pdf {
-  background: linear-gradient(135deg, #0284c7, #2563eb);
-}
-
-.btn-reset {
-  background: linear-gradient(135deg, #0369a1, #0284c7);
-}
-
-.btn-pdf:hover,
-.btn-reset:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
-}
     }
   </style>
 </head>
@@ -471,13 +474,13 @@
       </div>
 
       <div class="tracking-bar">
-  <div class="input-group">
-    <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" />
-    <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" />
-  </div>
-  <button class="btn-pdf" onclick="generateGlobalPDF()">📄 Bilan Global (PDF)</button>
-  <button type="button" class="btn-reset" onclick="resetAllLearnerData()">↻ Réinitialiser</button>
-</div>
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" />
+        </div>
+        <button class="btn-pdf" onclick="generateGlobalPDF()">📄 Bilan Global (PDF)</button>
+        <button type="button" class="btn-reset" onclick="resetAllLearnerData()">↻ Réinitialiser</button>
+      </div>
     </div>
   </header>
 
@@ -882,27 +885,28 @@
 
       doc.save(`Bilan_Global_CVC_DEXFORMA_${lastName.toUpperCase()}_${firstName}.pdf`);
     }
+
     function resetAllLearnerData() {
-  const ok = confirm(
-    "Voulez-vous vraiment effacer l'identité, les temps passés, les scores QCM et toutes les réponses enregistrées sur ce navigateur ?"
-  );
-  if (!ok) return;
+      const ok = confirm(
+        "Voulez-vous vraiment effacer l'identité, les temps passés, les scores QCM et toutes les réponses enregistrées sur ce navigateur ?"
+      );
+      if (!ok) return;
 
-  const keysToRemove = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith('dexforma_cvc_')) {
-      keysToRemove.push(key);
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('dexforma_cvc_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(key => localStorage.removeItem(key));
+
+      document.getElementById('learnerLastName').value = '';
+      document.getElementById('learnerFirstName').value = '';
+      homeSeconds = 0;
+      updateWelcomeBanner('', '');
+      refreshDashboardStats();
     }
-  }
-  keysToRemove.forEach(key => localStorage.removeItem(key));
-
-  document.getElementById('learnerLastName').value = '';
-  document.getElementById('learnerFirstName').value = '';
-  homeSeconds = 0;
-  updateWelcomeBanner('', '');
-  refreshDashboardStats();
-}
   </script>
 </body>
 </html>
