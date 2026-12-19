@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXFORMA – Examen Final CVC (QCM 30 Questions)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #040b16 0%, #0a192f 50%, #112240 100%);
+      --card-bg: rgba(17, 34, 64, 0.85);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --accent-blue: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: rgba(4, 11, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 15px 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
+    .course-title h1 {
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .course-title span {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+    }
+
+    .tracking-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      background: #0a192f;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-width: 156px;
+      justify-content: center;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #timerDisplay {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      display: inline-block;
+      min-width: 8ch;
+      text-align: center;
+    }
+
+    .timer-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .timer-status-dot.paused {
+      background-color: var(--warning);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      color: #ffffff;
+      font-size: 1.15rem;
+      margin: 22px 0 12px 0;
+      padding-left: 10px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      background: rgba(7, 19, 38, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .pill strong {
+      color: var(--accent-blue);
+    }
+
+    .qcm-item {
+      background: rgba(7, 19, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.02rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .qcm-options label {
+      display: block;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: rgba(17, 34, 64, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qcm-options label:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .qcm-options input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--accent-blue);
+    }
+
+    .qcm-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: #040b16;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue);
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-blue);
+      color: #040b16;
+    }
+
+    .score-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent-blue);
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .score-banner.pass {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .score-banner.fail {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--warning);
+      color: #fde68a;
+    }
+
+    @media (max-width: 768px) {
+      .input-group input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="brand-row">
+        <a href="index.html" class="btn-home">⬅ Accueil</a>
+        <div class="course-title">
+          <h1>Examen Final – QCM de Validation (30 Questions)</h1>
+          <span>Synthèse des 6 Modules • Seuil de validation : 21 / 30 (70 %)</span>
+        </div>
+      </div>
+
+      <div class="tracking-bar">
+        <div class="input-group">
+          <input type="text" id="learnerLastName" placeholder="Votre NOM *" oninput="saveLearnerIdentity()" required />
+          <input type="text" id="learnerFirstName" placeholder="Votre Prénom *" oninput="saveLearnerIdentity()" required />
+        </div>
+
+        <div class="timer-badge" title="Temps actif passé sur l'examen final">
+          <span class="timer-status-dot" id="timerDot"></span>
+          <span>Temps : <strong id="timerDisplay">00:00:00</strong></span>
+        </div>
+
+        <button class="btn-pdf" onclick="generateExamPDF()">📄 Attestation PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <h2>🎓 Évaluation certificative du parcours CVC</h2>
+      <p>
+        Répondez aux 30 questions couvrant l'ensemble du programme (5 questions par module), puis cliquez sur
+        <strong>« Valider l'examen final »</strong>. Votre note est enregistrée automatiquement et reprise dans le
+        <strong>Bilan Global (PDF)</strong> de la page d'accueil.
+      </p>
+      <div class="meta-pills">
+        <div class="pill">📋 <strong>Questions :</strong> 30 QCM</div>
+        <div class="pill">✅ <strong>Seuil :</strong> 21 / 30</div>
+        <div class="pill" id="savedExamPill">💾 <strong>Dernier score :</strong> Non passé</div>
+      </div>
+    </section>
+
+    <form id="examForm" class="card">
+      <h2>📝 Questionnaire (30 Questions)</h2>
+      <div id="questionsContainer"></div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-action" onclick="evaluateExam()">✔️ Valider l'examen final</button>
+        <button type="button" class="btn-secondary" onclick="resetExamAnswers()">↻ Effacer mes réponses</button>
+      </div>
+
+      <div id="examScoreBanner" class="score-banner"></div>
+    </form>
+  </div>
+
+  <script>
+    const PASS_THRESHOLD = 21;
+
+    const EXAM_QUESTIONS = [
+      // Module 1
+      { mod: "Module 1 – Fondamentaux & cadre réglementaire", q: "Quelle maintenance consiste à intervenir avant l'apparition d'une panne selon un calendrier ?", opts: ["Maintenance préventive", "Maintenance curative", "Maintenance palliative"], ans: 0 },
+      { mod: "Module 1 – Fondamentaux & cadre réglementaire", q: "Quel est l'objectif principal de la maintenance curative ?", opts: ["Rétablir le fonctionnement après une panne avérée", "Remplacer systématiquement les filtres chaque semaine", "Éviter toute traçabilité"], ans: 0 },
+      { mod: "Module 1 – Fondamentaux & cadre réglementaire", q: "Quel texte encadre le contrôle annuel obligatoire des chaudières > 70 kW ?", opts: ["Arrêté du 15/09/2009 (modifié 2020)", "Code de la route", "Décret sur l'affichage tarifaire"], ans: 0 },
+      { mod: "Module 1 – Fondamentaux & cadre réglementaire", q: "Quel est le contrôle périodique prévu pour une PAC ou climatisation ≥ 12 kW ?", opts: ["Tous les 5 ans", "Tous les 25 ans", "Uniquement à la mise en rebut"], ans: 0 },
+      { mod: "Module 1 – Fondamentaux & cadre réglementaire", q: "Qui porte la responsabilité de la conformité réglementaire d'une installation CVC ?", opts: ["Le propriétaire ou l'exploitant", "Uniquement le fabricant du filtre", "Les visiteurs ponctuels"], ans: 0 },
+
+      // Module 2
+      { mod: "Module 2 – Maintenance préventive (outils, planning, fréquences)", q: "Jusqu'à quel pourcentage une maintenance préventive bien planifiée peut-elle réduire les coûts curatifs ?", opts: ["Jusqu'à 40 %", "Jusqu'à 2 %", "Elle n'a aucun effet"], ans: 0 },
+      { mod: "Module 2 – Maintenance préventive (outils, planning, fréquences)", q: "Quelle est la fréquence recommandée pour l'entretien d'une PAC selon l'usage ?", opts: ["1 à 2 fois / an", "1 fois tous les 12 ans", "Jamais avant la casse"], ans: 0 },
+      { mod: "Module 2 – Maintenance préventive (outils, planning, fréquences)", q: "Quelle fréquence est généralement retenue pour une CTA selon l'usage et l'encrassement ?", opts: ["2 à 4 fois / an", "1 fois tous les 5 ans", "Uniquement en cas d'incendie"], ans: 0 },
+      { mod: "Module 2 – Maintenance préventive (outils, planning, fréquences)", q: "Quels outils numériques structurent efficacement un planning préventif ?", opts: ["Excel ou une GMAO", "Uniquement un mètre ruban", "Un reçu de caisse"], ans: 0 },
+      { mod: "Module 2 – Maintenance préventive (outils, planning, fréquences)", q: "Que doit contenir un registre d'interventions après passage du technicien ?", opts: ["Détails, pièces remplacées, relevés/photos et signature", "Uniquement la météo du lendemain", "Le numéro de carte bancaire du site"], ans: 0 },
+
+      // Module 3
+      { mod: "Module 3 – Maintenance curative & gestion des pannes", q: "Jusqu'à combien peut grimper la consommation d'une installation CVC mal entretenue ?", opts: ["Jusqu'à +30 %", "Elle baisse de 50 %", "Aucun impact"], ans: 0 },
+      { mod: "Module 3 – Maintenance curative & gestion des pannes", q: "Quel effet peut avoir un filtre encrassé sur la consommation d'un moteur de ventilation ?", opts: ["Une hausse pouvant atteindre +20 %", "Une baisse du débit sans effet électrique", "Un arrêt définitif du réseau électrique"], ans: 0 },
+      { mod: "Module 3 – Maintenance curative & gestion des pannes", q: "Quelle est une cause fréquente de panne sur une PAC qui ne chauffe pas ?", opts: ["Pression de fluide frigorigène trop basse", "Peinture murale récente", "Absence de badge d'accès"], ans: 0 },
+      { mod: "Module 3 – Maintenance curative & gestion des pannes", q: "Quelle est une cause fréquente de fuite d'eau sur un climatiseur split ?", opts: ["Condensats mal évacués", "Trop de lumière naturelle", "Couleur de la télécommande"], ans: 0 },
+      { mod: "Module 3 – Maintenance curative & gestion des pannes", q: "Pourquoi conserver un historique précis des interventions curatives ?", opts: ["Éviter les réparations répétitives et objectiver les coûts", "Remplacer le contrat d'assurance", "Supprimer les visites préventives"], ans: 0 },
+
+      // Module 4
+      { mod: "Module 4 – Planification, indicateurs & GTB", q: "Que signifie le sigle GTB ?", opts: ["Gestion Technique du Bâtiment", "Garantie Thermique des Biens", "Générateur Thermique Basse-pression"], ans: 0 },
+      { mod: "Module 4 – Planification, indicateurs & GTB", q: "À quoi servent les DJU lors de la comparaison des consommations à N-1 ?", opts: ["Corriger l'effet météo pour objectiver les écarts", "Calculer la surface habitable", "Facturer l'eau potable"], ans: 0 },
+      { mod: "Module 4 – Planification, indicateurs & GTB", q: "À partir de quel seuil d'écart lance-t-on généralement une inspection technique ?", opts: ["Écarts supérieurs à 10 %", "Écarts de 0,01 %", "Uniquement après 10 ans"], ans: 0 },
+      { mod: "Module 4 – Planification, indicateurs & GTB", q: "Quel indicateur suit la performance énergétique globale rapportée à la surface ?", opts: ["kWh/m²/an", "Décibels par étage", "Nombre de fenêtres"], ans: 0 },
+      { mod: "Module 4 – Planification, indicateurs & GTB", q: "Quel document formalise une dérive énergétique constatée ?", opts: ["Une fiche anomalie / écart-dérive", "Une fiche de paie", "Un bon de livraison alimentaire"], ans: 0 },
+
+      // Module 5
+      { mod: "Module 5 – Réglementation, contrôles & carnets", q: "Quel outil central sert de preuve de conformité lors d'un audit interne ou externe ?", opts: ["Le carnet de maintenance à jour", "Le règlement intérieur de la cantine", "Un post-it sur la porte"], ans: 0 },
+      { mod: "Module 5 – Réglementation, contrôles & carnets", q: "Quel organisme ou acteur peut contrôler la conformité d'un bâtiment ?", opts: ["ADEME, DREAL, sécurité ERP/IGH ou assurances", "Uniquement le boulanger du quartier", "L'opérateur téléphonique"], ans: 0 },
+      { mod: "Module 5 – Réglementation, contrôles & carnets", q: "Quel dispositif réglementaire impose le suivi des consommations et actions tertiaires ?", opts: ["Le Décret tertiaire", "Le Code de la propriété intellectuelle", "La loi sur les archives communales"], ans: 0 },
+      { mod: "Module 5 – Réglementation, contrôles & carnets", q: "Quelle bonne pratique facilite la réponse rapide à un contrôle ?", opts: ["Archiver numériquement les rapports de façon accessible", "Garder les rapports dans un carton fermé à clé", "Supprimer les anciennes fiches chaque mois"], ans: 0 },
+      { mod: "Module 5 – Réglementation, contrôles & carnets", q: "Quel contenu minimal figure dans un carnet de maintenance conforme ?", opts: ["Fiches techniques, historique, rapports, planning et réserves", "Uniquement le nom du gardien", "La liste des fournisseurs de café"], ans: 0 },
+
+      // Module 6
+      { mod: "Module 6 – Mobilisation des équipes & prestataires", q: "Quel enchaînement résume la coordination de maintenance sur site ?", opts: ["Exploitant → Gestionnaire → Mainteneur", "Visiteur → Comptable → Archiviste", "Prestataire → Client final sans suivi"], ans: 0 },
+      { mod: "Module 6 – Mobilisation des équipes & prestataires", q: "Quel rôle joue le personnel sur site dans la maintenance CVC ?", opts: ["Accès, sécurité, signalement des anomalies et retours terrain", "Aucune implication", "Signature des arrêtés préfectoraux"], ans: 0 },
+      { mod: "Module 6 – Mobilisation des équipes & prestataires", q: "Quel levier permet de maîtriser les coûts de déplacement des techniciens ?", opts: ["Mutualiser les passages et interventions", "Multiplier les déplacements isolés", "Ignorer les plannings"], ans: 0 },
+      { mod: "Module 6 – Mobilisation des équipes & prestataires", q: "Qu'est-ce qui sécurise la relation avec un prestataire CVC ?", opts: ["Un contrat clair avec clauses de performance et traçabilité", "Un accord verbal sans compte-rendu", "L'absence d'indicateurs"], ans: 0 },
+      { mod: "Module 6 – Mobilisation des équipes & prestataires", q: "Comment évaluer efficacement un contrat de maintenance prestataire ?", opts: ["Via des KPI (délais, pannes, conformité documentaire, TMI)", "Uniquement à l'ancienneté du logo", "Sans consulter l'historique"], ans: 0 }
+    ];
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      let currentMod = "";
+      let html = "";
+
+      EXAM_QUESTIONS.forEach((item, idx) => {
+        const num = idx + 1;
+        if (item.mod !== currentMod) {
+          currentMod = item.mod;
+          html += `<h3>${currentMod}</h3>`;
+        }
+        const optsHtml = item.opts.map((opt, oIdx) => `
+          <label>
+            <input type="radio" name="eq${num}" value="${oIdx}" />
+            ${opt}
+          </label>
+        `).join("");
+
+        html += `
+          <div class="qcm-item" id="eq${num}-block">
+            <div class="qcm-question">${num}. ${item.q}</div>
+            <div class="qcm-options">${optsHtml}</div>
+            <div class="qcm-feedback" id="fb-eq${num}"></div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function saveLearnerIdentity() {
+      localStorage.setItem('dexforma_cvc_lastName', document.getElementById('learnerLastName').value);
+      localStorage.setItem('dexforma_cvc_firstName', document.getElementById('learnerFirstName').value);
+    }
+
+    let elapsedSeconds = parseInt(localStorage.getItem('dexforma_cvc_final_time') || '0', 10);
+    let isWindowActive = !document.hidden;
+    let userPublicIP = "Non détectée (Hors ligne)";
+    let lastExamScore = localStorage.getItem('dexforma_cvc_final_score') || "Non passé";
+
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => { if (data && data.ip) userPublicIP = data.ip; })
+      .catch(() => { userPublicIP = "Non disponible (hors-ligne)"; });
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => v < 10 ? "0" + v : v).join(":");
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timerDisplay');
+      const dotEl = document.getElementById('timerDot');
+      if (displayEl) displayEl.textContent = formatTime(elapsedSeconds);
+      if (dotEl) dotEl.classList.toggle('paused', !isWindowActive);
+    }
+
+    function updateSavedExamPill() {
+      const pill = document.getElementById('savedExamPill');
+      if (pill) pill.innerHTML = `💾 <strong>Dernier score :</strong> ${lastExamScore}`;
+    }
+
+    function evaluateExam() {
+      let score = 0;
+      let missing = 0;
+
+      EXAM_QUESTIONS.forEach((item, idx) => {
+        const num = idx + 1;
+        const selected = document.querySelector(`input[name="eq${num}"]:checked`);
+        const fb = document.getElementById(`fb-eq${num}`);
+        fb.style.display = 'block';
+
+        if (!selected) {
+          missing++;
+          fb.style.color = '#f59e0b';
+          fb.textContent = '⚠️ Question non répondue.';
+          return;
+        }
+
+        const chosen = parseInt(selected.value, 10);
+        if (chosen === item.ans) {
+          score++;
+          fb.style.color = '#10b981';
+          fb.textContent = '✅ Bonne réponse.';
+        } else {
+          fb.style.color = '#ef4444';
+          fb.textContent = `❌ Réponse attendue : ${item.opts[item.ans]}`;
+        }
+      });
+
+      if (missing > 0) {
+        alert(`Il reste ${missing} question(s) sans réponse. Complétez-les avant de valider.`);
+        return;
+      }
+
+      lastExamScore = `${score} / 30`;
+      localStorage.setItem('dexforma_cvc_final_score', lastExamScore);
+      updateSavedExamPill();
+
+      const passed = score >= PASS_THRESHOLD;
+      const banner = document.getElementById('examScoreBanner');
+      banner.style.display = 'block';
+      banner.className = `score-banner ${passed ? 'pass' : 'fail'}`;
+      banner.innerHTML = passed
+        ? `🎉 Examen validé : ${score} / 30 (seuil requis : ${PASS_THRESHOLD} / 30)`
+        : `📘 Score obtenu : ${score} / 30 — Seuil de validation : ${PASS_THRESHOLD} / 30. Vous pouvez relire vos modules et retenter.`;
+    }
+
+    function resetExamAnswers() {
+      document.getElementById('examForm').reset();
+      EXAM_QUESTIONS.forEach((_, idx) => {
+        const fb = document.getElementById(`fb-eq${idx + 1}`);
+        if (fb) fb.style.display = 'none';
+      });
+      const banner = document.getElementById('examScoreBanner');
+      banner.style.display = 'none';
+    }
+
+    function generateExamPDF() {
+      saveLearnerIdentity();
+      const lastName = document.getElementById('learnerLastName').value.trim();
+      const firstName = document.getElementById('learnerFirstName').value.trim();
+
+      if (!lastName || !firstName) {
+        alert("⚠️ Veuillez renseigner votre NOM et votre Prénom avant de télécharger l'attestation PDF.");
+        document.getElementById('learnerLastName').focus();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const numericScore = parseInt(lastExamScore.split('/')[0], 10);
+      const statusText = Number.isNaN(numericScore)
+        ? "En attente de validation"
+        : (numericScore >= PASS_THRESHOLD ? "VALIDÉ" : "À REPASSER");
+
+      doc.setFillColor(10, 25, 47);
+      doc.rect(0, 0, 210, 36, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("DEXFORMA – ATTESTATION D'EXAMEN FINAL CVC", 15, 16);
+
+      doc.setFontSize(10);
+      doc.setTextColor(56, 189, 248);
+      doc.text("QCM de validation des 6 Modules (30 questions)", 15, 25);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      doc.text("1. Informations apprenant", 15, 50);
+
+      doc.setFillColor(245, 248, 252);
+      doc.rect(15, 54, 180, 34, 'FD');
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nom : ${lastName.toUpperCase()}`, 20, 63);
+      doc.text(`Prénom : ${firstName}`, 110, 63);
+      doc.text(`Date : ${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR')}`, 20, 72);
+      doc.text(`Adresse IP : ${userPublicIP}`, 110, 72);
+      doc.text(`Temps actif sur l'examen : ${formatTime(elapsedSeconds)}`, 20, 82);
+
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("2. Résultat", 15, 105);
+      doc.setFontSize(12);
+      doc.text(`Score : ${lastExamScore}   |   Statut : ${statusText} (Seuil : ${PASS_THRESHOLD}/30)`, 20, 116);
+
+      doc.save(`Examen_Final_CVC_${lastName.toUpperCase()}_${firstName}.pdf`);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isWindowActive = !document.hidden;
+      updateTimerDisplay();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuestions();
+      document.getElementById('learnerLastName').value = localStorage.getItem('dexforma_cvc_lastName') || '';
+      document.getElementById('learnerFirstName').value = localStorage.getItem('dexforma_cvc_firstName') || '';
+      updateTimerDisplay();
+      updateSavedExamPill();
+
+      setInterval(() => {
+        if (isWindowActive) {
+          elapsedSeconds++;
+          localStorage.setItem('dexforma_cvc_final_time', elapsedSeconds);
+          updateTimerDisplay();
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
