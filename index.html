@@ -437,6 +437,39 @@
       color: #040b16;
     }
 
+    /* Bandeau Examen Final */
+    .exam-banner {
+      margin-top: 28px;
+      background: var(--card-bg);
+      border: 1px solid var(--accent-blue);
+      border-radius: 12px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.14);
+    }
+
+    .exam-banner h3 {
+      color: #ffffff;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .exam-banner p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .exam-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
     /* Pied de page */
     footer {
       max-width: 1200px;
@@ -681,6 +714,19 @@
         </div>
       </article>
     </div>
+
+    <!-- BANDEAU EXAMEN FINAL (QCM 30 QUESTIONS) -->
+    <section class="exam-banner" aria-label="Examen final">
+      <div>
+        <div class="hero-badge" style="margin-bottom: 8px;">ÉVALUATION FINALE • 30 QUESTIONS</div>
+        <h3>Examen Final – QCM de Validation du Parcours CVC</h3>
+        <p>Synthèse des 6 modules • Seuil de validation : 21 / 30 • Attestation PDF incluse</p>
+      </div>
+      <div class="exam-meta">
+        <span class="module-status" id="status-exam-final">Non passé</span>
+        <a href="examen-final.html" class="btn-module">Passer l'examen final ➔</a>
+      </div>
+    </section>
   </div>
 
   <footer>
@@ -764,6 +810,22 @@
             statusEl.classList.remove('done');
             statusEl.textContent = `Non commencé`;
           }
+        }
+      }
+
+      // Synchronisation Examen Final
+      const finalScore = localStorage.getItem('dexforma_cvc_final_score');
+      const finalSeconds = parseInt(localStorage.getItem('dexforma_cvc_final_time') || '0', 10);
+      totalSecondsAllModules += finalSeconds;
+
+      const finalStatusEl = document.getElementById('status-exam-final');
+      if (finalStatusEl) {
+        if (finalScore) {
+          finalStatusEl.classList.add('done');
+          finalStatusEl.textContent = `✅ Score final : ${finalScore}`;
+        } else {
+          finalStatusEl.classList.remove('done');
+          finalStatusEl.textContent = 'Non passé';
         }
       }
 
@@ -877,11 +939,16 @@
         yPos += 16;
       }
 
+      const finalScorePdf = localStorage.getItem('dexforma_cvc_final_score') || 'Non passé';
+      const finalTimePdf = parseInt(localStorage.getItem('dexforma_cvc_final_time') || '0', 10);
+      totalSecs += finalTimePdf;
+
       doc.setFillColor(235, 245, 255);
-      doc.rect(15, yPos, 180, 20, 'F');
+      doc.rect(15, yPos, 180, 28, 'F');
       doc.setFont("helvetica", "bold");
-      doc.text(`TEMPS ACCUEIL : ${formatTime(homeSeconds)}`, 20, yPos + 8);
-      doc.text(`TEMPS TOTAL CUMULÉ SUR LE PARCOURS : ${formatTime(totalSecs)}`, 20, yPos + 15);
+      doc.text(`EXAMEN FINAL (30 QCM) : ${finalScorePdf}   |   Temps : ${formatTime(finalTimePdf)}`, 20, yPos + 8);
+      doc.text(`TEMPS ACCUEIL : ${formatTime(homeSeconds)}`, 20, yPos + 16);
+      doc.text(`TEMPS TOTAL CUMULÉ SUR LE PARCOURS : ${formatTime(totalSecs)}`, 20, yPos + 24);
 
       doc.save(`Bilan_Global_CVC_DEXFORMA_${lastName.toUpperCase()}_${firstName}.pdf`);
     }
